@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+      name="description"
+      content="Sistem pengujian model MobileNetV2 untuk klasifikasi indikatif limbah medis dan nonmedis."
+    >
+
+    <title>
+      <%= pageTitle || "Pengujian Model Klasifikasi Limbah" %>
+    </title>
+    <link
+  rel="icon"
+  type="image/png"
+  sizes="32x32"
+  href="/img/logo.png"
+>
+
+<link
+  rel="icon"
+  type="image/png"
+  sizes="192x192"
+  href="/img/logo.png"
+>
+
+<link
+  rel="apple-touch-icon"
+  sizes="180x180"
+  href="/img/logo.png"
+>
+
+    <link
+      rel="stylesheet"
+      href="/css/modelTest.css"
+    >
+  </head>
+
+  <body>
+    <!-- =====================================================
+         KUMPULAN IKON SVG
+    ====================================================== -->
+
+    <svg
+      class="svg-sprite"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <symbol
+        id="icon-upload"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-camera"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+
+        <circle
+          cx="12"
+          cy="13"
+          r="4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-gallery"
+        viewBox="0 0 24 24"
+      >
+        <rect
+          x="3"
+          y="4"
+          width="18"
+          height="16"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <circle
+          cx="8.5"
+          cy="9"
+          r="1.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="m4 17 5-5 3 3 2-2 6 5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-chip"
+        viewBox="0 0 24 24"
+      >
+        <rect
+          x="7"
+          y="7"
+          width="10"
+          height="10"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+
+        <rect
+          x="10"
+          y="10"
+          width="4"
+          height="4"
+          rx="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-database"
+        viewBox="0 0 24 24"
+      >
+        <ellipse
+          cx="12"
+          cy="5"
+          rx="8"
+          ry="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-user"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          cx="12"
+          cy="8"
+          r="4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="m5 12 4 4L19 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-info"
+        viewBox="0 0 24 24"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M12 11v6m0-10v.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-refresh"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M20 7v5h-5M4 17v-5h5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-trash"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-file"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 3h8l4 4v14H6V3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M14 3v5h5M9 12h6M9 16h6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-image"
+        viewBox="0 0 24 24"
+      >
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <circle
+          cx="9"
+          cy="9"
+          r="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="m4 18 5-5 3 3 2-2 6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+   <header class="site-header">
+  <div class="site-header__container">
+    <a
+      href="/model-test"
+      class="site-brand"
+      aria-label="Halaman pengujian model"
+    >
+      <span class="site-brand__logo">
+        <img
+          src="/img/logoUnsap.png"
+          alt="Logo Universitas Sebelas April"
+          class="site-brand__logo-image"
+        >
+      </span>
+
+      <span class="site-brand__content">
+        <strong class="site-brand__title">
+          Sistem Pengujian Model
+        </strong>
+
+        <span class="site-brand__subtitle">
+          Klasifikasi Limbah Berbasis Citra
+        </span>
+      </span>
+    </a>
+
+    <div class="researcher-summary">
+      <span class="researcher-summary__icon">
+        <img
+          src="/img/peneliti.png"
+          alt="Foto Reni Kartika Suwandi"
+          class="researcher-summary__photo"
+        >
+      </span>
+
+      <span class="researcher-summary__content">
+        <small>Peneliti</small>
+        <strong>Reni Kartika Suwandi</strong>
+        <span>NPM 220660121130</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+    <!-- =====================================================
+         KONTEN UTAMA
+    ====================================================== -->
+
+    <main class="page-container">
+      <!-- ===================================================
+           INFORMASI PENELITIAN
+      ==================================================== -->
+
+      <section class="research-header">
+        <div class="research-header__title">
+          <span class="research-header__label">
+            Pengujian Penelitian Skripsi
+          </span>
+
+          <h1>
+            Klasifikasi Indikatif Limbah Medis dan Nonmedis
+          </h1>
+
+          <p>
+            Pengujian citra individual menggunakan model
+            MobileNetV2 dalam format TensorFlow Lite Float16.
+          </p>
+        </div>
+
+        <div class="research-header__identity">
+          <div class="identity-item">
+            <span>Mahasiswa</span>
+            <strong>Reni Kartika Suwandi</strong>
+            <small>NPM 220660121130</small>
+          </div>
+
+          <div class="identity-item">
+            <span>Pembimbing 1</span>
+            <strong>Asep Saeppani, M.Kom</strong>
+          </div>
+
+          <div class="identity-item">
+            <span>Pembimbing 2</span>
+            <strong>Irfan Fadil, M.Kom</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           INFORMASI SISTEM
+      ==================================================== -->
+
+      <section
+        class="system-bar"
+        aria-label="Informasi sistem pengujian"
+      >
+        <div class="system-bar__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-chip"></use>
+          </svg>
+
+          <span>
+            Model
+            <strong>MobileNetV2</strong>
+          </span>
+        </div>
+
+        <div class="system-bar__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-file"></use>
+          </svg>
+
+          <span>
+            Format
+            <strong>TFLite Float16</strong>
+          </span>
+        </div>
+
+        <div class="system-bar__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-image"></use>
+          </svg>
+
+          <span>
+            Ukuran input
+            <strong>224 × 224 piksel</strong>
+          </span>
+        </div>
+
+        <div class="system-bar__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-database"></use>
+          </svg>
+
+          <span>
+            Dataset
+            <strong>Akuisisi ESP32-CAM</strong>
+          </span>
+        </div>
+
+        <div class="system-bar__item system-bar__status">
+          <strong
+            id="systemStatusBadge"
+            class="status-badge"
+          >
+            Memeriksa layanan
+          </strong>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           AREA KERJA
+      ==================================================== -->
+
+      <section class="workspace">
+        <!-- ===============================================
+             KOLOM INPUT
+        ================================================ -->
+
+        <article class="workspace__input">
+          <header class="workspace-section-header">
+            <span class="workspace-section-header__number">
+              01
+            </span>
+
+            <div>
+              <h2>Pilih citra pengujian</h2>
+
+              <p>
+                Gunakan unggah dari perangkat, kamera perangkat,
+                atau galeri hasil ESP32-CAM.
+              </p>
+            </div>
+          </header>
+
+          <form
+            id="predictionForm"
+            class="prediction-form"
+            enctype="multipart/form-data"
+            novalidate
+          >
+            <!-- ===========================================
+                 TAB SUMBER CITRA
+            ============================================ -->
+
+            <div
+              class="source-tabs"
+              role="tablist"
+              aria-label="Pilihan sumber citra"
+            >
+              <button
+                id="manualSourceTab"
+                class="source-tab source-tab--active"
+                type="button"
+                data-source="manual"
+                role="tab"
+                aria-selected="true"
+                aria-controls="manualSourcePanel"
+              >
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-upload"></use>
+                </svg>
+
+                <span>Unggah</span>
+              </button>
+
+              <button
+                id="cameraSourceTab"
+                class="source-tab"
+                type="button"
+                data-source="camera"
+                role="tab"
+                aria-selected="false"
+                aria-controls="cameraSourcePanel"
+              >
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-camera"></use>
+                </svg>
+
+                <span>Kamera</span>
+              </button>
+
+              <button
+                id="espSourceTab"
+                class="source-tab"
+                type="button"
+                data-source="esp32cam"
+                role="tab"
+                aria-selected="false"
+                aria-controls="espSourcePanel"
+              >
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-gallery"></use>
+                </svg>
+
+                <span>ESP32-CAM</span>
+              </button>
+            </div>
+
+            <!-- ===========================================
+                 AREA INPUT DAN PRATINJAU
+            ============================================ -->
+
+            <div class="input-stage">
+              <!-- =========================================
+                   UNGGAH MANUAL
+              ========================================== -->
+
+              <section
+                id="manualSourcePanel"
+                class="source-panel source-panel--active"
+                data-source-panel="manual"
+                role="tabpanel"
+                aria-labelledby="manualSourceTab"
+              >
+                <input
+                  id="imageInput"
+                  class="file-input"
+                  type="file"
+                  name="image"
+                  accept=".jpeg,.jpg,.png,image/jpeg,image/png"
+                  hidden
+                >
+
+                <div
+                  id="dropZone"
+                  class="drop-zone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Pilih atau jatuhkan citra"
+                >
+                  <div
+                    id="dropZoneContent"
+                    class="drop-zone__content"
+                  >
+                    <span class="drop-zone__icon">
+                      <svg
+                        class="icon"
+                        aria-hidden="true"
+                      >
+                        <use href="#icon-upload"></use>
+                      </svg>
+                    </span>
+
+                    <h3>Pilih citra dari perangkat</h3>
+
+                    <p>
+                      Tarik citra ke area ini atau gunakan
+                      tombol pilih citra.
+                    </p>
+
+                    <button
+                      id="chooseImageButton"
+                      class="button button--secondary"
+                      type="button"
+                    >
+                      <svg
+                        class="icon"
+                        aria-hidden="true"
+                      >
+                        <use href="#icon-image"></use>
+                      </svg>
+
+                      Pilih Citra
+                    </button>
+
+                    <small>
+                      JPEG, JPG, atau PNG. Maksimal 5 MB.
+                    </small>
+                  </div>
+                </div>
+              </section>
+
+              <!-- =========================================
+                   KAMERA PERANGKAT
+              ========================================== -->
+
+              <section
+                id="cameraSourcePanel"
+                class="source-panel"
+                data-source-panel="camera"
+                role="tabpanel"
+                aria-labelledby="cameraSourceTab"
+                hidden
+              >
+                <input
+                  id="cameraInput"
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  capture="environment"
+                  hidden
+                >
+
+                <div class="camera-source">
+                  <span class="camera-source__icon">
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-camera"></use>
+                    </svg>
+                  </span>
+
+                  <h3>Ambil foto langsung</h3>
+
+                  <p>
+                    Gunakan kamera belakang perangkat untuk
+                    mengambil citra objek yang akan diuji.
+                  </p>
+
+                  <button
+                    id="openCameraButton"
+                    class="button button--primary"
+                    type="button"
+                  >
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-camera"></use>
+                    </svg>
+
+                    Buka Kamera
+                  </button>
+
+                  <div class="camera-source__note">
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-info"></use>
+                    </svg>
+
+                    <span>
+                      Perbedaan sensor, pencahayaan, jarak,
+                      dan latar dapat memengaruhi prediksi.
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- =========================================
+                   GALERI ESP32-CAM
+              ========================================== -->
+
+              <section
+                id="espSourcePanel"
+                class="source-panel"
+                data-source-panel="esp32cam"
+                role="tabpanel"
+                aria-labelledby="espSourceTab"
+                hidden
+              >
+                <div class="esp-gallery-header">
+                  <div>
+                    <h3>Galeri ESP32-CAM</h3>
+
+                    <p>
+                      Pilih citra hasil akuisisi yang akan
+                      digunakan dalam proses pengujian.
+                    </p>
+                  </div>
+
+                  <button
+                    id="refreshEspGalleryButton"
+                    class="button button--outline"
+                    type="button"
+                  >
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-refresh"></use>
+                    </svg>
+
+                    Muat Ulang
+                  </button>
+                </div>
+
+                <div
+                  id="espGallery"
+                  class="esp-gallery"
+                  aria-live="polite"
+                >
+                  <div
+                    id="espGalleryEmpty"
+                    class="esp-gallery__empty"
+                  >
+                    <svg
+                      class="icon"
+                      aria-hidden="true"
+                    >
+                      <use href="#icon-gallery"></use>
+                    </svg>
+
+                    <strong>
+                      Belum ada citra yang ditampilkan
+                    </strong>
+
+                    <span>
+                      Citra akan dimuat dari folder
+                      public/img/esp32cam.
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- =========================================
+                   PRATINJAU CITRA
+              ========================================== -->
+
+              <section
+                id="previewContainer"
+                class="preview-container"
+                hidden
+              >
+                <div class="preview-container__image">
+                  <img
+                    id="imagePreview"
+                    class="image-preview"
+                    src=""
+                    alt="Pratinjau citra yang dipilih"
+                  >
+                </div>
+
+                <div class="preview-container__information">
+                  <div class="preview-container__heading">
+                    <div>
+                      <span>Citra terpilih</span>
+                      <h3>Pratinjau pengujian</h3>
+                    </div>
+
+                    <span
+                      id="selectedSourceLabel"
+                      class="image-source-badge"
+                    >
+                      Unggah Manual
+                    </span>
+                  </div>
+
+                  <dl class="file-information">
+                    <div class="file-information__item">
+                      <dt>Nama berkas</dt>
+                      <dd id="fileName">-</dd>
+                    </div>
+
+                    <div class="file-information__item">
+                      <dt>Ukuran berkas</dt>
+                      <dd id="fileSize">-</dd>
+                    </div>
+
+                    <div class="file-information__item">
+                      <dt>Sumber citra</dt>
+                      <dd id="fileSource">-</dd>
+                    </div>
+                  </dl>
+                </div>
+              </section>
+            </div>
+
+            <!-- ===========================================
+                 PESAN SISTEM
+            ============================================ -->
+
+            <div
+              id="messageBox"
+              class="message-box"
+              role="alert"
+              aria-live="polite"
+              hidden
+            >
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-info"></use>
+              </svg>
+
+              <span id="messageText"></span>
+            </div>
+
+            <!-- ===========================================
+                 TOMBOL AKSI
+            ============================================ -->
+
+            <div class="form-actions">
+              <button
+                id="predictButton"
+                class="button button--primary button--large"
+                type="submit"
+                disabled
+              >
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-chip"></use>
+                </svg>
+
+                Jalankan Prediksi
+              </button>
+
+              <button
+                id="resetButton"
+                class="button button--outline button--large"
+                type="button"
+                disabled
+              >
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-trash"></use>
+                </svg>
+
+                Reset
+              </button>
+            </div>
+          </form>
+
+          <!-- ===============================================
+               LOADING
+          ================================================ -->
+
+          <div
+            id="loadingIndicator"
+            class="loading-indicator"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <span
+              class="loading-indicator__spinner"
+              aria-hidden="true"
+            ></span>
+
+            <div>
+              <strong>Model sedang memproses citra</strong>
+
+              <p>
+                Mohon tunggu hingga proses inferensi selesai.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===============================================
+             KOLOM HASIL
+        ================================================ -->
+
+        <article class="workspace__result">
+          <header class="workspace-section-header">
+            <span class="workspace-section-header__number">
+              02
+            </span>
+
+            <div>
+              <h2>Hasil klasifikasi</h2>
+
+              <p>
+                Hasil prediksi model akan ditampilkan pada
+                bagian ini.
+              </p>
+            </div>
+          </header>
+
+          <!-- =============================================
+               HASIL PREDIKSI
+          ============================================== -->
+
+          <section
+            id="resultCard"
+            class="result-panel"
+            aria-live="polite"
+            hidden
+          >
+            <div class="result-panel__headline">
+              <div>
+                <span>Prediksi model</span>
+
+                <strong id="predictionLabel">
+                  -
+                </strong>
+              </div>
+
+              <div class="prediction-confidence">
+                <span>Confidence</span>
+
+                <strong id="confidenceValue">
+                  0%
+                </strong>
+              </div>
+            </div>
+
+            <div class="confidence-progress">
+              <div
+                id="confidenceBar"
+                class="confidence-progress__bar"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <div class="probability-comparison">
+              <div class="probability-item">
+                <span>Probabilitas Nonmedis</span>
+
+                <strong id="nonMedicalProbabilityValue">
+                  -
+                </strong>
+              </div>
+
+              <div class="probability-item">
+                <span>Probabilitas Medis</span>
+
+                <strong id="medicalProbabilityValue">
+                  -
+                </strong>
+              </div>
+            </div>
+
+            <dl class="result-details">
+              <div class="result-details__item">
+                <dt>Probabilitas hasil</dt>
+                <dd id="probabilityValue">-</dd>
+              </div>
+
+              <div class="result-details__item">
+                <dt>Waktu inferensi</dt>
+                <dd id="inferenceTimeValue">-</dd>
+              </div>
+
+              <div class="result-details__item">
+                <dt>Nama model</dt>
+                <dd id="modelNameValue">-</dd>
+              </div>
+
+              <div class="result-details__item">
+                <dt>Format model</dt>
+                <dd id="modelFormatValue">-</dd>
+              </div>
+            </dl>
+
+            <div class="result-disclaimer">
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-info"></use>
+              </svg>
+
+              <p>
+                Hasil klasifikasi bersifat indikatif dan
+                digunakan untuk demonstrasi serta pengujian
+                penelitian.
+              </p>
+            </div>
+          </section>
+
+          <!-- =============================================
+               KONDISI SEBELUM PREDIKSI
+          ============================================== -->
+
+          <div class="result-empty-state">
+            <span class="result-empty-state__icon">
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-chip"></use>
+              </svg>
+            </span>
+
+            <h3>Belum ada hasil prediksi</h3>
+
+            <p>
+              Pilih citra pada kolom kiri, kemudian jalankan
+              prediksi untuk melihat hasil klasifikasi.
+            </p>
+
+            <div class="result-empty-state__guide">
+              <span>
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-check"></use>
+                </svg>
+
+                Objek terlihat jelas
+              </span>
+
+              <span>
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-check"></use>
+                </svg>
+
+                Citra tidak buram
+              </span>
+
+              <span>
+                <svg
+                  class="icon"
+                  aria-hidden="true"
+                >
+                  <use href="#icon-check"></use>
+                </svg>
+
+                Latar tidak terlalu ramai
+              </span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===================================================
+           CATATAN PENELITIAN
+      ==================================================== -->
+
+      <section class="research-note">
+        <div class="research-note__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-info"></use>
+          </svg>
+
+          <div>
+            <strong>Ruang lingkup pengujian</strong>
+
+            <p>
+              Halaman ini digunakan untuk melakukan prediksi
+              terhadap satu citra secara individual. Evaluasi
+              accuracy, precision, recall, F1-score, AUC, dan
+              confusion matrix dilakukan secara terpisah.
+            </p>
+          </div>
+        </div>
+
+        <div class="research-note__item">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-camera"></use>
+          </svg>
+
+          <div>
+            <strong>Kondisi citra pengujian</strong>
+
+            <p>
+              Gunakan citra yang jelas dengan pencahayaan,
+              jarak, dan latar yang mendekati kondisi
+              pengambilan dataset menggunakan ESP32-CAM.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================
+         TEMPLATE ITEM GALERI
+    ====================================================== -->
+
+    <template id="espImageCardTemplate">
+      <button
+        class="esp-image-card"
+        type="button"
+      >
+        <span class="esp-image-card__preview">
+          <img
+            src=""
+            alt=""
+          >
+        </span>
+
+        <span class="esp-image-card__content">
+          <strong></strong>
+          <small>Citra ESP32-CAM</small>
+        </span>
+
+        <span class="esp-image-card__check">
+          <svg
+            class="icon"
+            aria-hidden="true"
+          >
+            <use href="#icon-check"></use>
+          </svg>
+        </span>
+      </button>
+    </template>
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+        <footer class="site-footer">
+        <div class="site-footer__container">
+            <div class="site-footer__information">
+            <strong>
+                Sistem Pengujian Model Klasifikasi Limbah
+            </strong>
+
+            <p>
+                Penelitian Reni Kartika Suwandi
+            </p>
+            </div>
+
+            <span class="site-footer__model">
+            MobileNetV2 · TensorFlow Lite Float16
+            </span>
+
+            <div class="site-footer__copyright">
+            <span>
+                © <%= new Date().getFullYear() %>
+                Reni Kartika Suwandi
+            </span>
+
+            <span>
+                Hak cipta dilindungi.
+            </span>
+            </div>
+        </div>
+        </footer>
+
+    <script src="/js/modelTest.js"></script>
+  </body>
+</html>
