@@ -2,6 +2,7 @@
 
 const path = require("path");
 const express = require("express");
+
 require("dotenv").config();
 
 const modelTestRoutes = require(
@@ -14,28 +15,40 @@ const predictionRoutes = require(
 
 const app = express();
 
-const PORT = Number(process.env.PORT) || 5100;
+const PORT =
+  Number(process.env.PORT)
+  || 5100;
+
 
 /*
 |--------------------------------------------------------------------------
-| Konfigurasi EJS
+| KONFIGURASI EJS
 |--------------------------------------------------------------------------
 */
 
-app.set("view engine", "ejs");
+app.set(
+  "view engine",
+  "ejs"
+);
 
 app.set(
   "views",
-  path.join(__dirname, "views")
+  path.join(
+    __dirname,
+    "views"
+  )
 );
+
 
 /*
 |--------------------------------------------------------------------------
-| Middleware
+| MIDDLEWARE
 |--------------------------------------------------------------------------
 */
 
-app.use(express.json());
+app.use(
+  express.json()
+);
 
 app.use(
   express.urlencoded({
@@ -45,28 +58,37 @@ app.use(
 
 app.use(
   express.static(
-    path.join(__dirname, "public")
+    path.join(
+      __dirname,
+      "public"
+    )
   )
 );
 
+
 /*
 |--------------------------------------------------------------------------
-| Route halaman web
+| ROUTE HALAMAN WEB
 |--------------------------------------------------------------------------
 */
 
-app.use(modelTestRoutes);
+app.use(
+  modelTestRoutes
+);
+
 
 /*
 |--------------------------------------------------------------------------
-| Route API
+| ROUTE API
 |--------------------------------------------------------------------------
 |
-| predictionRoutes mendefinisikan route /predict.
-| Prefix /api menghasilkan endpoint:
+| Endpoint yang tersedia:
 |
+| GET  /api/health
+| GET  /api/esp32cam-images
 | POST /api/predict
 |
+|--------------------------------------------------------------------------
 */
 
 app.use(
@@ -74,78 +96,158 @@ app.use(
   predictionRoutes
 );
 
-/*
-|--------------------------------------------------------------------------
-| Penanganan halaman atau endpoint tidak ditemukan
-|--------------------------------------------------------------------------
-*/
-
-app.use((req, res) => {
-  if (req.path.startsWith("/api/")) {
-    return res.status(404).json({
-      success: false,
-      message: "Endpoint API tidak ditemukan.",
-    });
-  }
-
-  return res.status(404).send(
-    "Halaman tidak ditemukan."
-  );
-});
 
 /*
 |--------------------------------------------------------------------------
-| Penanganan kesalahan aplikasi
+| PENANGANAN ENDPOINT TIDAK DITEMUKAN
 |--------------------------------------------------------------------------
 */
 
-app.use((error, req, res, next) => {
-  console.error(
-    "Kesalahan aplikasi:",
-    error
-  );
+app.use(
+  (req, res) => {
+    if (
+      req.path.startsWith(
+        "/api/"
+      )
+    ) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message:
+            "Endpoint API tidak ditemukan.",
+          path:
+            req.originalUrl,
+        });
+    }
 
-  if (res.headersSent) {
-    return next(error);
+    return res
+      .status(404)
+      .send(
+        "Halaman tidak ditemukan."
+      );
   }
+);
 
-  if (req.path.startsWith("/api/")) {
-    return res.status(500).json({
-      success: false,
-      message:
-        "Terjadi kesalahan internal pada aplikasi.",
-    });
-  }
-
-  return res.status(500).send(
-    "Terjadi kesalahan internal pada aplikasi."
-  );
-});
 
 /*
 |--------------------------------------------------------------------------
-| Menjalankan server
+| PENANGANAN KESALAHAN APLIKASI
 |--------------------------------------------------------------------------
 */
 
-app.listen(PORT, () => {
-  console.log(
-    "========================================"
-  );
+app.use(
+  (
+    error,
+    req,
+    res,
+    next
+  ) => {
+    console.error(
+      "Kesalahan aplikasi:",
+      error
+    );
 
-  console.log(
-    "WEB KLASIFIKASI BERHASIL DIJALANKAN"
-  );
+    if (
+      res.headersSent
+    ) {
+      return next(
+        error
+      );
+    }
 
-  console.log(
-    `Halaman: http://localhost:${PORT}/model-test`
-  );
+    if (
+      req.path.startsWith(
+        "/api/"
+      )
+    ) {
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message:
+            "Terjadi kesalahan internal "
+            + "pada aplikasi.",
+        });
+    }
 
-  console.log(
-    `Endpoint: POST http://localhost:${PORT}/api/predict`
-  );
+    return res
+      .status(500)
+      .send(
+        "Terjadi kesalahan internal "
+        + "pada aplikasi."
+      );
+  }
+);
 
-  console.log(
-    "========================================"
+
+/*
+|--------------------------------------------------------------------------
+| MENJALANKAN SERVER LOKAL
+|--------------------------------------------------------------------------
+|
+| Blok ini hanya berjalan saat:
+|
+| npm start
+| node app.js
+|
+| Saat berada di Vercel, aplikasi akan diimpor sebagai Function
+| sehingga app.listen tidak dijalankan.
+|
+|--------------------------------------------------------------------------
+*/
+
+if (
+  require.main === module
+) {
+  app.listen(
+    PORT,
+    () => {
+      const inferenceUrl =
+        process.env
+          .INFERENCE_SERVICE_URL
+        || "http://127.0.0.1:8000";
+
+      console.log(
+        "========================================"
+      );
+
+      console.log(
+        "WEB KLASIFIKASI BERHASIL DIJALANKAN"
+      );
+
+      console.log(
+        `Halaman      : http://localhost:${PORT}/model-test`
+      );
+
+      console.log(
+        `Health API   : http://localhost:${PORT}/api/health`
+      );
+
+      console.log(
+        `Prediksi API : http://localhost:${PORT}/api/predict`
+      );
+
+      console.log(
+        `Galeri API   : http://localhost:${PORT}/api/esp32cam-images`
+      );
+
+      console.log(
+        `FastAPI      : ${inferenceUrl}`
+      );
+
+      console.log(
+        "========================================"
+      );
+    }
   );
-});
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| EXPORT UNTUK VERCEL
+|--------------------------------------------------------------------------
+*/
+
+module.exports = app;
