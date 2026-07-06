@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+      name="description"
+      content="Riwayat penggunaan web pengujian model klasifikasi indikatif limbah medis dan nonmedis."
+    >
+
+    <title>
+      <%= pageTitle || "Riwayat Pengujian Model" %>
+    </title>
+        <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/img/logo.png"
+    >
+
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/img/logo.png"
+    >
+
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/img/logo.png"
+    >
+
+
+    <link
+      rel="stylesheet"
+      href="/css/modelTest.css"
+    >
+
+    <style>
+      /*
+      |--------------------------------------------------------------------------
+      | DASAR HALAMAN RIWAYAT
+      |--------------------------------------------------------------------------
+      */
+
+      body.history-page {
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+      }
+
+      .history-main {
+        width: 100%;
+        flex: 1 0 auto;
+      }
+
+      .history-header-actions {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 18px;
+      }
+
+      .history-back-link {
+        display: inline-flex;
+        min-height: 44px;
+        padding: 9px 16px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid var(--blue-300);
+        border-radius: var(--radius-small);
+        color: var(--blue-900);
+        background: var(--blue-50);
+        box-shadow: var(--shadow-small);
+        font-size: 0.83rem;
+        font-weight: 800;
+        line-height: 1.3;
+        transition:
+          border-color var(--transition-fast),
+          color var(--transition-fast),
+          background var(--transition-fast),
+          transform var(--transition-fast);
+      }
+
+      .history-back-link:hover {
+        border-color: var(--blue-500);
+        color: #ffffff;
+        background: var(--blue-700);
+        transform: translateY(-1px);
+      }
+
+      .history-back-link .icon {
+        width: 18px;
+        height: 18px;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | IDENTITAS HALAMAN
+      |--------------------------------------------------------------------------
+      */
+
+      .history-research-header {
+        margin-bottom: 14px;
+      }
+
+      .history-research-header
+      .research-header__title {
+        min-height: 235px;
+      }
+
+      .history-research-header
+      .research-header__title p {
+        max-width: 930px;
+      }
+
+      .history-identity-value {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .history-identity-value .icon {
+        width: 20px;
+        height: 20px;
+        color: var(--blue-700);
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | KARTU AKSES
+      |--------------------------------------------------------------------------
+      */
+
+      .history-access-card {
+        display: grid;
+        margin-top: 14px;
+        overflow: hidden;
+        grid-template-columns:
+          minmax(280px, 0.65fr)
+          minmax(0, 1.35fr);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-medium);
+        background: var(--surface);
+        box-shadow: var(--shadow-main);
+      }
+
+      .history-access-information {
+        position: relative;
+        display: flex;
+        min-height: 250px;
+        padding: 30px;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+        color: #ffffff;
+        background:
+          linear-gradient(
+            145deg,
+            var(--blue-950) 0%,
+            var(--blue-850) 57%,
+            var(--blue-700) 100%
+          );
+      }
+
+      .history-access-information::after {
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        content: "";
+        right: -110px;
+        bottom: -140px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        pointer-events: none;
+      }
+
+      .history-access-icon {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 18px;
+        place-items: center;
+        border: 1px solid rgba(199, 225, 243, 0.32);
+        border-radius: 16px;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .history-access-icon .icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .history-access-information h2 {
+        position: relative;
+        z-index: 1;
+        color: #ffffff;
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: -0.025em;
+      }
+
+      .history-access-information p {
+        position: relative;
+        z-index: 1;
+        max-width: 580px;
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.88rem;
+        line-height: 1.7;
+      }
+
+      .history-access-form-wrapper {
+        display: flex;
+        min-width: 0;
+        padding: 30px;
+        flex-direction: column;
+        justify-content: center;
+        background:
+          linear-gradient(
+            180deg,
+            var(--surface-blue) 0%,
+            var(--surface) 100%
+          );
+      }
+
+      .history-form-label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--blue-900);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .history-access-form {
+        display: grid;
+        grid-template-columns:
+          minmax(0, 1fr)
+          auto;
+        gap: 12px;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | KONTROL FORM
+      |--------------------------------------------------------------------------
+      */
+
+      .history-control {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 15px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-small);
+        outline: 0;
+        color: var(--text-primary);
+        background: var(--surface);
+        box-shadow:
+          inset 0 1px 2px rgba(15, 55, 88, 0.04);
+        font-size: 0.88rem;
+        font-weight: 500;
+        transition:
+          border-color var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
+
+      .history-control:hover {
+        border-color: var(--blue-400);
+      }
+
+      .history-control:focus {
+        border-color: var(--blue-600);
+        box-shadow:
+          0 0 0 4px rgba(76, 155, 212, 0.14);
+      }
+
+      select.history-control {
+        cursor: pointer;
+      }
+
+      .history-button {
+        display: inline-flex;
+        min-height: 48px;
+        padding: 10px 18px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-small);
+        font-size: 0.84rem;
+        font-weight: 800;
+        line-height: 1.3;
+        white-space: nowrap;
+        transition:
+          border-color var(--transition-fast),
+          color var(--transition-fast),
+          background var(--transition-fast),
+          box-shadow var(--transition-fast),
+          transform var(--transition-fast);
+      }
+
+      .history-button:not(:disabled):hover {
+        transform: translateY(-1px);
+      }
+
+      .history-button:disabled {
+        opacity: 0.6;
+      }
+
+      .history-button .icon {
+        width: 19px;
+        height: 19px;
+      }
+
+      .history-button--primary {
+        color: #ffffff;
+        background:
+          linear-gradient(
+            135deg,
+            var(--blue-800),
+            var(--blue-600)
+          );
+        box-shadow: var(--shadow-control);
+      }
+
+      .history-button--primary:not(:disabled):hover {
+        background:
+          linear-gradient(
+            135deg,
+            var(--blue-900),
+            var(--blue-700)
+          );
+      }
+
+      .history-button--secondary {
+        border-color: var(--line-strong);
+        color: var(--blue-900);
+        background: var(--surface);
+      }
+
+      .history-button--secondary:not(:disabled):hover {
+        border-color: var(--blue-500);
+        color: var(--blue-800);
+        background: var(--blue-50);
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | PESAN
+      |--------------------------------------------------------------------------
+      */
+
+      .history-message {
+        display: flex;
+        margin-top: 14px;
+        padding: 13px 15px;
+        align-items: flex-start;
+        gap: 10px;
+        border: 1px solid var(--danger-border);
+        border-radius: var(--radius-small);
+        color: var(--danger);
+        background: var(--danger-background);
+        font-size: 0.84rem;
+        font-weight: 600;
+        line-height: 1.55;
+      }
+
+      .history-message .icon {
+        width: 20px;
+        height: 20px;
+        margin-top: 1px;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | BAGIAN RIWAYAT
+      |--------------------------------------------------------------------------
+      */
+
+      .history-section {
+        margin-top: 14px;
+      }
+
+      .history-toolbar {
+        display: grid;
+        padding: 20px;
+        grid-template-columns:
+          minmax(160px, 1fr)
+          minmax(180px, 1fr)
+          minmax(120px, 0.55fr)
+          auto
+          auto;
+        align-items: end;
+        gap: 13px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-medium);
+        background: var(--surface);
+        box-shadow: var(--shadow-small);
+      }
+
+      .history-field {
+        display: grid;
+        min-width: 0;
+        gap: 7px;
+      }
+
+      .history-field label {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.045em;
+        text-transform: uppercase;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | RINGKASAN
+      |--------------------------------------------------------------------------
+      */
+
+      .history-summary-grid {
+        display: grid;
+        margin-top: 14px;
+        grid-template-columns:
+          repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .history-summary-card {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        min-height: 130px;
+        padding: 19px;
+        align-content: space-between;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-medium);
+        background: var(--surface);
+        box-shadow: var(--shadow-small);
+      }
+
+      .history-summary-card::after {
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        content: "";
+        right: -30px;
+        bottom: -34px;
+        border-radius: 50%;
+        background: var(--summary-soft, var(--blue-100));
+        pointer-events: none;
+      }
+
+      .history-summary-card__header {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .history-summary-card__label {
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        font-weight: 800;
+        line-height: 1.4;
+      }
+
+      .history-summary-card__icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        place-items: center;
+        border: 1px solid var(--summary-border, var(--blue-200));
+        border-radius: 10px;
+        color: var(--summary-color, var(--blue-700));
+        background: var(--summary-soft, var(--blue-100));
+      }
+
+      .history-summary-card__icon .icon {
+        width: 21px;
+        height: 21px;
+      }
+
+      .history-summary-card__value {
+        position: relative;
+        z-index: 1;
+        margin-top: 15px;
+        color: var(--summary-color, var(--blue-900));
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+
+      .history-summary-card--success {
+        --summary-color: var(--success);
+        --summary-soft: var(--success-background);
+        --summary-border: var(--success-border);
+      }
+
+      .history-summary-card--failed,
+      .history-summary-card--medical {
+        --summary-color: var(--danger);
+        --summary-soft: var(--danger-background);
+        --summary-border: var(--danger-border);
+      }
+
+      .history-summary-card--camera {
+        --summary-color: var(--blue-800);
+        --summary-soft: var(--surface-blue-medium);
+        --summary-border: var(--blue-300);
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | TABEL
+      |--------------------------------------------------------------------------
+      */
+
+      .history-table-card {
+        margin-top: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-medium);
+        background: var(--surface);
+        box-shadow: var(--shadow-main);
+      }
+
+      .history-table-header {
+        display: flex;
+        min-height: 90px;
+        padding: 20px 24px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        border-bottom: 1px solid var(--line);
+        background:
+          linear-gradient(
+            180deg,
+            var(--blue-50),
+            var(--surface)
+          );
+      }
+
+      .history-table-heading {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .history-table-heading__icon {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        place-items: center;
+        border: 1px solid var(--blue-200);
+        border-radius: 12px;
+        color: var(--blue-700);
+        background: var(--blue-100);
+      }
+
+      .history-table-heading__icon .icon {
+        width: 25px;
+        height: 25px;
+      }
+
+      .history-table-title {
+        color: var(--blue-950);
+        font-size: 1.08rem;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .history-table-meta {
+        margin-top: 4px;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        line-height: 1.45;
+      }
+
+      .history-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-color:
+          var(--blue-300)
+          var(--surface-blue);
+        scrollbar-width: thin;
+      }
+
+      .history-table {
+        width: 100%;
+        min-width: 1180px;
+        border-collapse: collapse;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 14px 15px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      .history-table th {
+        color: var(--blue-900);
+        background: var(--surface-blue);
+        font-size: 0.71rem;
+        font-weight: 800;
+        letter-spacing: 0.055em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .history-table td {
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+
+      .history-table tbody tr {
+        transition: background var(--transition-fast);
+      }
+
+      .history-table tbody tr:nth-child(even) {
+        background: var(--blue-50);
+      }
+
+      .history-table tbody tr:hover {
+        background: var(--surface-blue-medium);
+      }
+
+      .history-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .history-file-name {
+        display: block;
+        max-width: 210px;
+        overflow: hidden;
+        color: var(--text-primary);
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | BADGE TABEL
+      |--------------------------------------------------------------------------
+      */
+
+      .history-badge {
+        display: inline-flex;
+        min-height: 29px;
+        padding: 5px 10px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        font-size: 0.72rem;
+        font-weight: 800;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .history-badge--source {
+        border-color: var(--blue-200);
+        color: var(--blue-800);
+        background: var(--blue-100);
+      }
+
+      .history-badge--medical {
+        border-color: var(--danger-border);
+        color: var(--danger);
+        background: var(--danger-background);
+      }
+
+      .history-badge--nonmedical {
+        border-color: var(--success-border);
+        color: var(--success);
+        background: var(--success-background);
+      }
+
+      .history-badge--neutral {
+        color: var(--text-secondary);
+        background: var(--surface-soft);
+      }
+
+      .history-badge--success {
+        border-color: var(--success-border);
+        color: var(--success);
+        background: var(--success-background);
+      }
+
+      .history-badge--failed {
+        border-color: var(--danger-border);
+        color: var(--danger);
+        background: var(--danger-background);
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | LOADING DAN EMPTY STATE
+      |--------------------------------------------------------------------------
+      */
+
+      .history-state {
+        display: grid;
+        min-height: 300px;
+        padding: 42px 24px;
+        place-items: center;
+        text-align: center;
+      }
+
+      .history-state__content {
+        display: flex;
+        max-width: 420px;
+        align-items: center;
+        flex-direction: column;
+      }
+
+      .history-state__icon {
+        display: grid;
+        width: 76px;
+        height: 76px;
+        margin-bottom: 18px;
+        place-items: center;
+        border: 1px solid var(--blue-200);
+        border-radius: 20px;
+        color: var(--blue-700);
+        background: var(--blue-100);
+      }
+
+      .history-state__icon .icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .history-state strong {
+        color: var(--blue-950);
+        font-size: 1.02rem;
+        font-weight: 800;
+      }
+
+      .history-state p {
+        margin-top: 7px;
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        line-height: 1.6;
+      }
+
+      .history-spinner {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 18px;
+        border: 4px solid var(--blue-200);
+        border-top-color: var(--blue-700);
+        border-radius: 50%;
+        animation:
+          history-spin 0.8s linear infinite;
+      }
+
+      @keyframes history-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | FOOTER SERAGAM
+      |--------------------------------------------------------------------------
+      */
+
+      .site-footer__model {
+        display: block !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        color: rgba(255, 255, 255, 0.88) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        text-align: right;
+      }
+
+      .site-footer__model::before,
+      .site-footer__model::after {
+        display: none !important;
+        content: none !important;
+      }
+
+
+      /*
+      |--------------------------------------------------------------------------
+      | RESPONSIVE
+      |--------------------------------------------------------------------------
+      */
+
+      @media (max-width: 1280px) {
+        .history-summary-grid {
+          grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+        }
+
+        .history-toolbar {
+          grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+        }
+
+        .history-toolbar
+        .history-button {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .history-header-actions {
+          gap: 10px;
+        }
+
+        .history-back-link {
+          min-height: 42px;
+          padding-right: 12px;
+          padding-left: 12px;
+        }
+
+        .history-back-link span {
+          display: none;
+        }
+
+        .history-access-card {
+          grid-template-columns: 1fr;
+        }
+
+        .history-access-information {
+          min-height: 230px;
+        }
+
+        .history-access-form-wrapper {
+          padding: 25px;
+        }
+
+        .history-toolbar {
+          grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .history-research-header
+        .research-header__title {
+          min-height: 260px;
+        }
+
+        .history-access-information,
+        .history-access-form-wrapper {
+          padding: 22px;
+        }
+
+        .history-access-form {
+          grid-template-columns: 1fr;
+        }
+
+        .history-toolbar {
+          grid-template-columns: 1fr;
+          padding: 17px;
+        }
+
+        .history-summary-grid {
+          grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        }
+
+        .history-summary-card {
+          min-height: 120px;
+          padding: 16px;
+        }
+
+        .history-table-header {
+          padding: 18px;
+        }
+
+        .history-table-heading__icon {
+          width: 44px;
+          height: 44px;
+          flex-basis: 44px;
+        }
+
+        .site-footer__model {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .history-summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .history-summary-card {
+          min-height: 104px;
+        }
+
+        .history-summary-card__value {
+          margin-top: 10px;
+          font-size: 1.65rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .history-spinner {
+          animation-duration: 1.8s;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="history-page">
+    <!-- =====================================================
+         IKON SVG
+    ====================================================== -->
+
+    <svg
+      class="svg-sprite"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <symbol
+        id="icon-arrow-left"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M19 12H5m6-6-6 6 6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-lock"
+        viewBox="0 0 24 24"
+      >
+        <rect
+          x="4"
+          y="10"
+          width="16"
+          height="11"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-history"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M4 4v4.7h4.7M12 7v5l3 2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-database"
+        viewBox="0 0 24 24"
+      >
+        <ellipse
+          cx="12"
+          cy="5"
+          rx="8"
+          ry="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+
+        <path
+          d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-refresh"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M20 7v5h-5M4 17v-5h5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-close"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 6l12 12M18 6 6 18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="m5 12 4 4L19 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-warning"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 3 2.8 20h18.4L12 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M12 9v5m0 3v.1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-upload"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-camera"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+
+        <circle
+          cx="12"
+          cy="13"
+          r="4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-medical"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-file"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M6 3h8l4 4v14H6V3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M14 3v5h5M9 12h6M9 16h6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+    </svg>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="site-header">
+      <div class="site-header__container">
+        <a
+          href="/model-test"
+          class="site-brand"
+          aria-label="Kembali ke halaman pengujian model"
+        >
+          <span class="site-brand__logo">
+            <img
+              src="/img/logoUnsap.png"
+              alt="Logo Universitas Sebelas April"
+              class="site-brand__logo-image"
+            >
+          </span>
+
+          <span class="site-brand__content">
+            <strong class="site-brand__title">
+              Sistem Pengujian Model
+            </strong>
+
+            <span class="site-brand__subtitle">
+              Klasifikasi Limbah Berbasis Citra
+            </span>
+          </span>
+        </a>
+
+        <div class="history-header-actions">
+          <a
+            href="/model-test"
+            class="history-back-link"
+          >
+            <svg
+              class="icon"
+              aria-hidden="true"
+            >
+              <use href="#icon-arrow-left"></use>
+            </svg>
+
+            <span>
+              Kembali ke Pengujian
+            </span>
+          </a>
+
+          <div class="researcher-summary">
+            <span class="researcher-summary__icon">
+              <img
+                src="/img/peneliti.png"
+                alt="Foto Reni Kartika Suwandi"
+                class="researcher-summary__photo"
+              >
+            </span>
+
+            <span class="researcher-summary__content">
+              <small>
+                Peneliti
+              </small>
+
+              <strong>
+                Reni Kartika Suwandi
+              </strong>
+
+              <span>
+                NPM 220660121130
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- =====================================================
+         KONTEN UTAMA
+    ====================================================== -->
+
+    <main class="history-main">
+      <div class="page-container">
+        <!-- =================================================
+             IDENTITAS HALAMAN
+        ================================================== -->
+
+        <section class="research-header history-research-header">
+          <div class="research-header__title">
+            <span class="research-header__label">
+              Dokumentasi Penggunaan
+            </span>
+
+            <h1>
+              Riwayat Pengujian Model Klasifikasi
+            </h1>
+
+            <p>
+              Halaman ini mendokumentasikan penggunaan sistem
+              pengujian model klasifikasi indikatif limbah medis
+              dan nonmedis berdasarkan data yang tersimpan pada
+              basis data Supabase.
+            </p>
+          </div>
+
+          <div class="research-header__identity">
+            <div class="identity-item">
+              <span>
+                Model Inferensi
+              </span>
+
+              <strong class="history-identity-value">
+                MobileNetV2
+              </strong>
+
+              <small>
+                TensorFlow Lite Float16
+              </small>
+            </div>
+
+            <div class="identity-item">
+              <span>
+                Penyimpanan Riwayat
+              </span>
+
+              <strong class="history-identity-value">
+                Supabase PostgreSQL
+              </strong>
+
+              <small>
+                Metadata hasil pengujian
+              </small>
+            </div>
+
+            <div class="identity-item">
+              <span>
+                Fungsi Halaman
+              </span>
+
+              <strong class="history-identity-value">
+                Dokumentasi Penggunaan
+              </strong>
+
+              <small>
+                Akses dibatasi menggunakan kunci
+              </small>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================
+             FORM AKSES
+        ================================================== -->
+
+        <section
+          class="history-access-card"
+          id="accessSection"
+        >
+          <div class="history-access-information">
+            <span class="history-access-icon">
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-lock"></use>
+              </svg>
+            </span>
+
+            <h2>
+              Akses Riwayat Penggunaan
+            </h2>
+
+            <p>
+              Riwayat hanya dapat dibuka menggunakan kunci akses
+              yang telah dikonfigurasi
+            </p>
+          </div>
+
+          <div class="history-access-form-wrapper">
+            <form
+              id="accessForm"
+              novalidate
+            >
+              <label
+                class="history-form-label"
+                for="accessKeyInput"
+              >
+                Kunci Akses Riwayat
+              </label>
+
+              <div class="history-access-form">
+                <input
+                  class="history-control"
+                  id="accessKeyInput"
+                  name="accessKey"
+                  type="password"
+                  placeholder="Masukkan kunci akses"
+                  autocomplete="current-password"
+                  required
+                >
+
+                <button
+                  class="history-button history-button--primary"
+                  id="accessButton"
+                  type="submit"
+                >
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-lock"></use>
+                  </svg>
+
+                  Buka Riwayat
+                </button>
+              </div>
+            </form>
+
+            <div
+              class="history-message"
+              id="accessMessage"
+              role="alert"
+              hidden
+            >
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-warning"></use>
+              </svg>
+
+              <span id="accessMessageText"></span>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================
+             BAGIAN RIWAYAT
+        ================================================== -->
+
+        <section
+          class="history-section"
+          id="historySection"
+          hidden
+        >
+          <!-- FILTER -->
+
+          <div class="history-toolbar">
+            <div class="history-field">
+              <label for="statusFilter">
+                Status Proses
+              </label>
+
+              <select
+                class="history-control"
+                id="statusFilter"
+              >
+                <option value="">
+                  Semua Status
+                </option>
+
+                <option value="success">
+                  Berhasil
+                </option>
+
+                <option value="failed">
+                  Gagal
+                </option>
+              </select>
+            </div>
+
+            <div class="history-field">
+              <label for="sourceFilter">
+                Sumber Citra
+              </label>
+
+              <select
+                class="history-control"
+                id="sourceFilter"
+              >
+                <option value="">
+                  Semua Sumber
+                </option>
+
+                <option value="upload">
+                  Unggah Manual
+                </option>
+
+                <option value="camera">
+                  Kamera
+                </option>
+
+                <option value="esp32cam_gallery">
+                  Galeri ESP32-CAM
+                </option>
+              </select>
+            </div>
+
+            <div class="history-field">
+              <label for="limitFilter">
+                Jumlah Data
+              </label>
+
+              <select
+                class="history-control"
+                id="limitFilter"
+              >
+                <option value="20">
+                  20 Data
+                </option>
+
+                <option
+                  value="50"
+                  selected
+                >
+                  50 Data
+                </option>
+
+                <option value="100">
+                  100 Data
+                </option>
+
+                <option value="200">
+                  200 Data
+                </option>
+              </select>
+            </div>
+
+            <button
+              class="history-button history-button--primary"
+              id="refreshButton"
+              type="button"
+            >
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-refresh"></use>
+              </svg>
+
+              Muat Ulang
+            </button>
+
+            <button
+              class="history-button history-button--secondary"
+              id="logoutButton"
+              type="button"
+            >
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-close"></use>
+              </svg>
+
+              Tutup Akses
+            </button>
+          </div>
+
+
+          <!-- RINGKASAN -->
+
+          <div class="history-summary-grid">
+            <article class="history-summary-card">
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Total Riwayat
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-database"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summaryTotal"
+              >
+                0
+              </p>
+            </article>
+
+            <article
+              class="history-summary-card history-summary-card--success"
+            >
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Berhasil
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-check"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summarySuccess"
+              >
+                0
+              </p>
+            </article>
+
+            <article
+              class="history-summary-card history-summary-card--failed"
+            >
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Gagal
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-close"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summaryFailed"
+              >
+                0
+              </p>
+            </article>
+
+            <article
+              class="history-summary-card history-summary-card--medical"
+            >
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Prediksi Medis
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-medical"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summaryMedical"
+              >
+                0
+              </p>
+            </article>
+
+            <article class="history-summary-card">
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Prediksi Nonmedis
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-file"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summaryNonMedical"
+              >
+                0
+              </p>
+            </article>
+
+            <article
+              class="history-summary-card history-summary-card--camera"
+            >
+              <div class="history-summary-card__header">
+                <p class="history-summary-card__label">
+                  Sumber Kamera
+                </p>
+
+                <span class="history-summary-card__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-camera"></use>
+                  </svg>
+                </span>
+              </div>
+
+              <p
+                class="history-summary-card__value"
+                id="summaryCamera"
+              >
+                0
+              </p>
+            </article>
+          </div>
+
+
+          <!-- TABEL -->
+
+          <section class="history-table-card">
+            <div class="history-table-header">
+              <div class="history-table-heading">
+                <span class="history-table-heading__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-history"></use>
+                  </svg>
+                </span>
+
+                <div>
+                  <h2 class="history-table-title">
+                    Daftar Riwayat Pengujian
+                  </h2>
+
+                  <p
+                    class="history-table-meta"
+                    id="historyMeta"
+                  >
+                    Belum ada data yang dimuat.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="history-state"
+              id="loadingState"
+              hidden
+            >
+              <div class="history-state__content">
+                <span class="history-spinner"></span>
+
+                <strong>
+                  Memuat Riwayat
+                </strong>
+
+                <p>
+                  Mengambil data penggunaan dari Supabase.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="history-state"
+              id="emptyState"
+              hidden
+            >
+              <div class="history-state__content">
+                <span class="history-state__icon">
+                  <svg
+                    class="icon"
+                    aria-hidden="true"
+                  >
+                    <use href="#icon-database"></use>
+                  </svg>
+                </span>
+
+                <strong>
+                  Belum Ada Riwayat
+                </strong>
+
+                <p>
+                  Data akan muncul setelah proses prediksi
+                  dilakukan melalui halaman pengujian model.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="history-table-wrapper"
+              id="tableWrapper"
+              hidden
+            >
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>
+                      Waktu
+                    </th>
+
+                    <th>
+                      Sumber
+                    </th>
+
+                    <th>
+                      Nama Berkas
+                    </th>
+
+                    <th>
+                      Hasil
+                    </th>
+
+                    <th>
+                      Confidence
+                    </th>
+
+                    <th>
+                      Probabilitas Medis
+                    </th>
+
+                    <th>
+                      Probabilitas Nonmedis
+                    </th>
+
+                    <th>
+                      Waktu Inferensi
+                    </th>
+
+                    <th>
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+
+            <div
+              class="history-message"
+              id="historyMessage"
+              role="alert"
+              hidden
+              style="margin: 20px;"
+            >
+              <svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="#icon-warning"></use>
+              </svg>
+
+              <span id="historyMessageText"></span>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="site-footer">
+      <div class="site-footer__container">
+        <div class="site-footer__information">
+          <strong>
+            Sistem Pengujian Model Klasifikasi Limbah
+          </strong>
+
+          <p>
+            Penelitian Reni Kartika Suwandi
+          </p>
+        </div>
+
+        <span class="site-footer__model">
+          MobileNetV2 · TensorFlow Lite Float16
+        </span>
+
+        <div class="site-footer__copyright">
+          <span>
+            © <%= new Date().getFullYear() %>
+            Reni Kartika Suwandi
+          </span>
+
+          <span>
+            Hak cipta dilindungi.
+          </span>
+        </div>
+      </div>
+    </footer>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script>
+      "use strict";
+
+      (() => {
+        const SESSION_KEY =
+          "classificationHistoryAccessKey";
+
+        const elements = {
+          accessSection:
+            document.getElementById(
+              "accessSection"
+            ),
+
+          accessForm:
+            document.getElementById(
+              "accessForm"
+            ),
+
+          accessKeyInput:
+            document.getElementById(
+              "accessKeyInput"
+            ),
+
+          accessButton:
+            document.getElementById(
+              "accessButton"
+            ),
+
+          accessMessage:
+            document.getElementById(
+              "accessMessage"
+            ),
+
+          accessMessageText:
+            document.getElementById(
+              "accessMessageText"
+            ),
+
+          historySection:
+            document.getElementById(
+              "historySection"
+            ),
+
+          statusFilter:
+            document.getElementById(
+              "statusFilter"
+            ),
+
+          sourceFilter:
+            document.getElementById(
+              "sourceFilter"
+            ),
+
+          limitFilter:
+            document.getElementById(
+              "limitFilter"
+            ),
+
+          refreshButton:
+            document.getElementById(
+              "refreshButton"
+            ),
+
+          logoutButton:
+            document.getElementById(
+              "logoutButton"
+            ),
+
+          loadingState:
+            document.getElementById(
+              "loadingState"
+            ),
+
+          emptyState:
+            document.getElementById(
+              "emptyState"
+            ),
+
+          tableWrapper:
+            document.getElementById(
+              "tableWrapper"
+            ),
+
+          historyTableBody:
+            document.getElementById(
+              "historyTableBody"
+            ),
+
+          historyMeta:
+            document.getElementById(
+              "historyMeta"
+            ),
+
+          historyMessage:
+            document.getElementById(
+              "historyMessage"
+            ),
+
+          historyMessageText:
+            document.getElementById(
+              "historyMessageText"
+            ),
+
+          summaryTotal:
+            document.getElementById(
+              "summaryTotal"
+            ),
+
+          summarySuccess:
+            document.getElementById(
+              "summarySuccess"
+            ),
+
+          summaryFailed:
+            document.getElementById(
+              "summaryFailed"
+            ),
+
+          summaryMedical:
+            document.getElementById(
+              "summaryMedical"
+            ),
+
+          summaryNonMedical:
+            document.getElementById(
+              "summaryNonMedical"
+            ),
+
+          summaryCamera:
+            document.getElementById(
+              "summaryCamera"
+            ),
+        };
+
+        let accessKey =
+          sessionStorage.getItem(
+            SESSION_KEY
+          )
+          || "";
+
+        let isLoading =
+          false;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PESAN
+        |--------------------------------------------------------------------------
+        */
+
+        function showMessage(
+          container,
+          textElement,
+          message
+        ) {
+          if (
+            !container
+            || !textElement
+          ) {
+            return;
+          }
+
+          textElement.textContent =
+            message;
+
+          container.hidden =
+            false;
+        }
+
+
+        function hideMessage(
+          container,
+          textElement
+        ) {
+          if (
+            !container
+            || !textElement
+          ) {
+            return;
+          }
+
+          textElement.textContent =
+            "";
+
+          container.hidden =
+            true;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOADING
+        |--------------------------------------------------------------------------
+        */
+
+        function setLoading(
+          loading
+        ) {
+          isLoading =
+            loading;
+
+          if (
+            elements.loadingState
+          ) {
+            elements.loadingState.hidden =
+              !loading;
+          }
+
+          if (
+            elements.refreshButton
+          ) {
+            elements.refreshButton.disabled =
+              loading;
+          }
+
+          if (
+            elements.accessButton
+          ) {
+            elements.accessButton.disabled =
+              loading;
+          }
+
+          if (
+            elements.statusFilter
+          ) {
+            elements.statusFilter.disabled =
+              loading;
+          }
+
+          if (
+            elements.sourceFilter
+          ) {
+            elements.sourceFilter.disabled =
+              loading;
+          }
+
+          if (
+            elements.limitFilter
+          ) {
+            elements.limitFilter.disabled =
+              loading;
+          }
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | FORMAT DATA
+        |--------------------------------------------------------------------------
+        */
+
+        function formatDateTime(
+          value
+        ) {
+          if (!value) {
+            return "-";
+          }
+
+          const date =
+            new Date(value);
+
+          if (
+            Number.isNaN(
+              date.getTime()
+            )
+          ) {
+            return "-";
+          }
+
+          return new Intl.DateTimeFormat(
+            "id-ID",
+            {
+              dateStyle:
+                "medium",
+
+              timeStyle:
+                "medium",
+            }
+          ).format(date);
+        }
+
+
+        function formatNumber(
+          value,
+          digits = 2
+        ) {
+          const numericValue =
+            Number(value);
+
+          if (
+            !Number.isFinite(
+              numericValue
+            )
+          ) {
+            return "-";
+          }
+
+          return numericValue.toFixed(
+            digits
+          );
+        }
+
+
+        function formatPercentage(
+          value
+        ) {
+          const numericValue =
+            Number(value);
+
+          if (
+            !Number.isFinite(
+              numericValue
+            )
+          ) {
+            return "-";
+          }
+
+          const percentage =
+            numericValue <= 1
+              ? numericValue * 100
+              : numericValue;
+
+          return `${
+            percentage.toFixed(2)
+          }%`;
+        }
+
+
+        function getSourceLabel(
+          source
+        ) {
+          const labels = {
+            upload:
+              "Unggah Manual",
+
+            camera:
+              "Kamera",
+
+            esp32cam_gallery:
+              "Galeri ESP32-CAM",
+          };
+
+          return (
+            labels[source]
+            || source
+            || "-"
+          );
+        }
+
+
+        function getClassLabel(
+          item
+        ) {
+          return (
+            item.class_label
+            || item.predicted_class
+            || "-"
+          );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PEMBENTUK SEL TABEL
+        |--------------------------------------------------------------------------
+        */
+
+        function createTextCell(
+          value,
+          className = ""
+        ) {
+          const cell =
+            document.createElement(
+              "td"
+            );
+
+          if (className) {
+            const content =
+              document.createElement(
+                "span"
+              );
+
+            content.className =
+              className;
+
+            content.textContent =
+              value ?? "-";
+
+            cell.appendChild(
+              content
+            );
+
+            return cell;
+          }
+
+          cell.textContent =
+            value ?? "-";
+
+          return cell;
+        }
+
+
+        function createBadgeCell(
+          text,
+          className
+        ) {
+          const cell =
+            document.createElement(
+              "td"
+            );
+
+          const badge =
+            document.createElement(
+              "span"
+            );
+
+          badge.className =
+            className;
+
+          badge.textContent =
+            text;
+
+          cell.appendChild(
+            badge
+          );
+
+          return cell;
+        }
+
+
+        function createClassCell(
+          item
+        ) {
+          if (
+            !item.predicted_class
+          ) {
+            return createBadgeCell(
+              "-",
+              "history-badge "
+              + "history-badge--neutral"
+            );
+          }
+
+          if (
+            item.predicted_class
+            === "medis"
+          ) {
+            return createBadgeCell(
+              getClassLabel(
+                item
+              ),
+              "history-badge "
+              + "history-badge--medical"
+            );
+          }
+
+          return createBadgeCell(
+            getClassLabel(
+              item
+            ),
+            "history-badge "
+            + "history-badge--nonmedical"
+          );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RINGKASAN
+        |--------------------------------------------------------------------------
+        */
+
+        function renderSummary(
+          summary = {}
+        ) {
+          elements.summaryTotal.textContent =
+            summary.total
+            ?? 0;
+
+          elements.summarySuccess.textContent =
+            summary.success
+            ?? 0;
+
+          elements.summaryFailed.textContent =
+            summary.failed
+            ?? 0;
+
+          elements.summaryMedical.textContent =
+            summary.medical
+            ?? 0;
+
+          elements.summaryNonMedical.textContent =
+            summary.non_medical
+            ?? 0;
+
+          elements.summaryCamera.textContent =
+            summary.camera
+            ?? 0;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TABEL RIWAYAT
+        |--------------------------------------------------------------------------
+        */
+
+        function renderHistory(
+          historyItems
+        ) {
+          elements.historyTableBody.innerHTML =
+            "";
+
+          if (
+            !Array.isArray(
+              historyItems
+            )
+            || historyItems.length === 0
+          ) {
+            elements.tableWrapper.hidden =
+              true;
+
+            elements.emptyState.hidden =
+              false;
+
+            return;
+          }
+
+          elements.emptyState.hidden =
+            true;
+
+          elements.tableWrapper.hidden =
+            false;
+
+          historyItems.forEach(
+            (item) => {
+              const row =
+                document.createElement(
+                  "tr"
+                );
+
+              row.appendChild(
+                createTextCell(
+                  formatDateTime(
+                    item.created_at
+                  )
+                )
+              );
+
+              row.appendChild(
+                createBadgeCell(
+                  getSourceLabel(
+                    item.source
+                  ),
+                  "history-badge "
+                  + "history-badge--source"
+                )
+              );
+
+              row.appendChild(
+                createTextCell(
+                  item.file_name
+                  || "-",
+                  "history-file-name"
+                )
+              );
+
+              row.appendChild(
+                createClassCell(
+                  item
+                )
+              );
+
+              row.appendChild(
+                createTextCell(
+                  formatPercentage(
+                    item.confidence_percent
+                  )
+                )
+              );
+
+              row.appendChild(
+                createTextCell(
+                  formatPercentage(
+                    item.probability_medis
+                  )
+                )
+              );
+
+              row.appendChild(
+                createTextCell(
+                  formatPercentage(
+                    item.probability_non_medis
+                  )
+                )
+              );
+
+              row.appendChild(
+                createTextCell(
+                  Number.isFinite(
+                    Number(
+                      item.inference_time_ms
+                    )
+                  )
+                    ? (
+                        formatNumber(
+                          item.inference_time_ms
+                        )
+                        + " ms"
+                      )
+                    : "-"
+                )
+              );
+
+              row.appendChild(
+                createBadgeCell(
+                  item.status === "success"
+                    ? "Berhasil"
+                    : "Gagal",
+                  item.status === "success"
+                    ? (
+                        "history-badge "
+                        + "history-badge--success"
+                      )
+                    : (
+                        "history-badge "
+                        + "history-badge--failed"
+                      )
+                )
+              );
+
+              elements.historyTableBody.appendChild(
+                row
+              );
+            }
+          );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | URL API
+        |--------------------------------------------------------------------------
+        */
+
+        function buildHistoryUrl() {
+          const params =
+            new URLSearchParams();
+
+          params.set(
+            "limit",
+            elements.limitFilter.value
+            || "50"
+          );
+
+          if (
+            elements.statusFilter.value
+          ) {
+            params.set(
+              "status",
+              elements.statusFilter.value
+            );
+          }
+
+          if (
+            elements.sourceFilter.value
+          ) {
+            params.set(
+              "source",
+              elements.sourceFilter.value
+            );
+          }
+
+          return (
+            `/api/history?${params.toString()}`
+          );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MEMUAT RIWAYAT
+        |--------------------------------------------------------------------------
+        */
+
+        async function loadHistory() {
+          if (
+            isLoading
+            || !accessKey
+          ) {
+            return;
+          }
+
+          hideMessage(
+            elements.historyMessage,
+            elements.historyMessageText
+          );
+
+          hideMessage(
+            elements.accessMessage,
+            elements.accessMessageText
+          );
+
+          elements.emptyState.hidden =
+            true;
+
+          elements.tableWrapper.hidden =
+            true;
+
+          setLoading(
+            true
+          );
+
+          try {
+            const response =
+              await fetch(
+                buildHistoryUrl(),
+                {
+                  method:
+                    "GET",
+
+                  headers: {
+                    Accept:
+                      "application/json",
+
+                    "x-history-access-key":
+                      accessKey,
+                  },
+
+                  cache:
+                    "no-store",
+                }
+              );
+
+            const payload =
+              await response
+                .json()
+                .catch(
+                  () => null
+                );
+
+            if (
+              !response.ok
+              || payload?.success !== true
+            ) {
+              const error =
+                new Error(
+                  payload?.message
+                  || (
+                    "Riwayat tidak "
+                    + "dapat dimuat."
+                  )
+                );
+
+              error.statusCode =
+                response.status;
+
+              throw error;
+            }
+
+            renderSummary(
+              payload.summary
+            );
+
+            renderHistory(
+              payload.history
+            );
+
+            const currentTime =
+              new Intl.DateTimeFormat(
+                "id-ID",
+                {
+                  timeStyle:
+                    "medium",
+                }
+              ).format(
+                new Date()
+              );
+
+            elements.historyMeta.textContent =
+              `${
+                payload.total
+                ?? 0
+              } data ditampilkan · diperbarui ${currentTime}`;
+
+            elements.accessSection.hidden =
+              true;
+
+            elements.historySection.hidden =
+              false;
+
+            sessionStorage.setItem(
+              SESSION_KEY,
+              accessKey
+            );
+          } catch (error) {
+            if (
+              error.statusCode === 401
+            ) {
+              sessionStorage.removeItem(
+                SESSION_KEY
+              );
+
+              accessKey =
+                "";
+
+              elements.historySection.hidden =
+                true;
+
+              elements.accessSection.hidden =
+                false;
+
+              showMessage(
+                elements.accessMessage,
+                elements.accessMessageText,
+                "Kunci akses tidak sesuai."
+              );
+
+              elements.accessKeyInput.focus();
+
+              return;
+            }
+
+            showMessage(
+              elements.historyMessage,
+              elements.historyMessageText,
+              error.message
+              || (
+                "Terjadi kesalahan saat "
+                + "memuat riwayat."
+              )
+            );
+          } finally {
+            setLoading(
+              false
+            );
+          }
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MENUTUP AKSES
+        |--------------------------------------------------------------------------
+        */
+
+        function closeAccess() {
+          sessionStorage.removeItem(
+            SESSION_KEY
+          );
+
+          accessKey =
+            "";
+
+          elements.accessKeyInput.value =
+            "";
+
+          elements.historySection.hidden =
+            true;
+
+          elements.accessSection.hidden =
+            false;
+
+          renderSummary();
+
+          elements.historyTableBody.innerHTML =
+            "";
+
+          elements.tableWrapper.hidden =
+            true;
+
+          elements.emptyState.hidden =
+            true;
+
+          elements.historyMeta.textContent =
+            "Belum ada data yang dimuat.";
+
+          hideMessage(
+            elements.historyMessage,
+            elements.historyMessageText
+          );
+
+          elements.accessKeyInput.focus();
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | EVENT
+        |--------------------------------------------------------------------------
+        */
+
+        function bindEvents() {
+          elements.accessForm.addEventListener(
+            "submit",
+            (event) => {
+              event.preventDefault();
+
+              const suppliedKey =
+                elements
+                  .accessKeyInput
+                  .value
+                  .trim();
+
+              if (!suppliedKey) {
+                showMessage(
+                  elements.accessMessage,
+                  elements.accessMessageText,
+                  "Masukkan kunci akses terlebih dahulu."
+                );
+
+                return;
+              }
+
+              accessKey =
+                suppliedKey;
+
+              loadHistory();
+            }
+          );
+
+          elements.refreshButton.addEventListener(
+            "click",
+            loadHistory
+          );
+
+          elements.logoutButton.addEventListener(
+            "click",
+            closeAccess
+          );
+
+          elements.statusFilter.addEventListener(
+            "change",
+            loadHistory
+          );
+
+          elements.sourceFilter.addEventListener(
+            "change",
+            loadHistory
+          );
+
+          elements.limitFilter.addEventListener(
+            "change",
+            loadHistory
+          );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INISIALISASI
+        |--------------------------------------------------------------------------
+        */
+
+        function initialize() {
+          bindEvents();
+
+          if (accessKey) {
+            loadHistory();
+          } else {
+            elements.accessKeyInput.focus();
+          }
+        }
+
+
+        if (
+          document.readyState
+          === "loading"
+        ) {
+          document.addEventListener(
+            "DOMContentLoaded",
+            initialize
+          );
+        } else {
+          initialize();
+        }
+      })();
+    </script>
+  </body>
+</html>

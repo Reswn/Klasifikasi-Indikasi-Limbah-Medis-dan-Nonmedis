@@ -1,23 +1,49 @@
 "use strict";
 
-const path = require("path");
-const express = require("express");
+const path =
+  require("path");
+
+const express =
+  require("express");
 
 require("dotenv").config();
 
-const modelTestRoutes = require(
-  "./routes/modelTestRoutes"
-);
 
-const predictionRoutes = require(
-  "./routes/predictionRoutes"
-);
+const modelTestRoutes =
+  require(
+    "./routes/modelTestRoutes"
+  );
 
-const app = express();
+const predictionRoutes =
+  require(
+    "./routes/predictionRoutes"
+  );
+
+const historyRoutes =
+  require(
+    "./routes/historyRoutes"
+  );
+
+
+const app =
+  express();
 
 const PORT =
-  Number(process.env.PORT)
+  Number(
+    process.env.PORT
+  )
   || 5100;
+
+
+/*
+|--------------------------------------------------------------------------
+| KONFIGURASI APLIKASI
+|--------------------------------------------------------------------------
+*/
+
+app.disable(
+  "x-powered-by"
+);
 
 
 /*
@@ -47,12 +73,19 @@ app.set(
 */
 
 app.use(
-  express.json()
+  express.json({
+    limit:
+      "1mb",
+  })
 );
 
 app.use(
   express.urlencoded({
-    extended: true,
+    extended:
+      true,
+
+    limit:
+      "1mb",
   })
 );
 
@@ -70,6 +103,11 @@ app.use(
 |--------------------------------------------------------------------------
 | ROUTE HALAMAN WEB
 |--------------------------------------------------------------------------
+|
+| GET /
+| GET /model-test
+|
+|--------------------------------------------------------------------------
 */
 
 app.use(
@@ -79,10 +117,10 @@ app.use(
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE API
+| ROUTE API PREDIKSI
 |--------------------------------------------------------------------------
 |
-| Endpoint yang tersedia:
+| Endpoint:
 |
 | GET  /api/health
 | GET  /api/esp32cam-images
@@ -99,12 +137,37 @@ app.use(
 
 /*
 |--------------------------------------------------------------------------
+| ROUTE API RIWAYAT
+|--------------------------------------------------------------------------
+|
+| Endpoint:
+|
+| GET /api/history-health
+| GET /api/history
+| GET /api/history/:id
+|
+| Seluruh endpoint riwayat dilindungi HISTORY_ACCESS_KEY.
+|
+|--------------------------------------------------------------------------
+*/
+
+app.use(
+  "/api",
+  historyRoutes
+);
+
+
+/*
+|--------------------------------------------------------------------------
 | PENANGANAN ENDPOINT TIDAK DITEMUKAN
 |--------------------------------------------------------------------------
 */
 
 app.use(
-  (req, res) => {
+  (
+    req,
+    res
+  ) => {
     if (
       req.path.startsWith(
         "/api/"
@@ -113,9 +176,12 @@ app.use(
       return res
         .status(404)
         .json({
-          success: false,
+          success:
+            false,
+
           message:
             "Endpoint API tidak ditemukan.",
+
           path:
             req.originalUrl,
         });
@@ -144,8 +210,29 @@ app.use(
     next
   ) => {
     console.error(
-      "Kesalahan aplikasi:",
-      error
+      "[APPLICATION ERROR]",
+      {
+        message:
+          error?.message
+          || (
+            "Terjadi kesalahan "
+            + "yang tidak diketahui."
+          ),
+
+        statusCode:
+          error?.statusCode
+          || 500,
+
+        path:
+          req.originalUrl,
+
+        method:
+          req.method,
+
+        cause:
+          error?.cause?.message
+          || null,
+      }
     );
 
     if (
@@ -156,26 +243,63 @@ app.use(
       );
     }
 
+    const statusCode =
+      Number.isInteger(
+        Number(
+          error?.statusCode
+        )
+      )
+      ? Number(
+          error.statusCode
+        )
+      : 500;
+
     if (
       req.path.startsWith(
         "/api/"
       )
     ) {
       return res
-        .status(500)
+        .status(
+          statusCode
+        )
         .json({
-          success: false,
+          success:
+            false,
+
           message:
-            "Terjadi kesalahan internal "
-            + "pada aplikasi.",
+            statusCode === 500
+              ? (
+                  "Terjadi kesalahan internal "
+                  + "pada aplikasi."
+                )
+              : (
+                  error?.message
+                  || (
+                    "Permintaan tidak "
+                    + "dapat diproses."
+                  )
+                ),
         });
     }
 
     return res
-      .status(500)
+      .status(
+        statusCode
+      )
       .send(
-        "Terjadi kesalahan internal "
-        + "pada aplikasi."
+        statusCode === 500
+          ? (
+              "Terjadi kesalahan internal "
+              + "pada aplikasi."
+            )
+          : (
+              error?.message
+              || (
+                "Permintaan tidak "
+                + "dapat diproses."
+              )
+            )
       );
   }
 );
@@ -191,22 +315,55 @@ app.use(
 | npm start
 | node app.js
 |
-| Saat berada di Vercel, aplikasi akan diimpor sebagai Function
-| sehingga app.listen tidak dijalankan.
+| Pada Vercel, aplikasi diekspor sebagai serverless function sehingga
+| app.listen tidak dijalankan.
 |
 |--------------------------------------------------------------------------
 */
 
 if (
-  require.main === module
+  require.main
+  === module
 ) {
   app.listen(
     PORT,
     () => {
+      const baseUrl =
+        `http://localhost:${PORT}`;
+
       const inferenceUrl =
-        process.env
-          .INFERENCE_SERVICE_URL
-        || "http://127.0.0.1:8000";
+        String(
+          process.env
+            .INFERENCE_SERVICE_URL
+          || "http://127.0.0.1:8000"
+        )
+          .trim()
+          .replace(
+            /\/+$/,
+            ""
+          );
+
+      const supabaseConfigured =
+        Boolean(
+          String(
+            process.env.SUPABASE_URL
+            || ""
+          ).trim()
+          && String(
+            process.env
+              .SUPABASE_SECRET_KEY
+            || ""
+          ).trim()
+        );
+
+      const historyAccessConfigured =
+        Boolean(
+          String(
+            process.env
+              .HISTORY_ACCESS_KEY
+            || ""
+          ).trim()
+        );
 
       console.log(
         "========================================"
@@ -217,23 +374,55 @@ if (
       );
 
       console.log(
-        `Halaman      : http://localhost:${PORT}/model-test`
+        "========================================"
       );
 
       console.log(
-        `Health API   : http://localhost:${PORT}/api/health`
+        `Halaman       : ${baseUrl}/model-test`
       );
 
       console.log(
-        `Prediksi API : http://localhost:${PORT}/api/predict`
+        `Health API    : ${baseUrl}/api/health`
       );
 
       console.log(
-        `Galeri API   : http://localhost:${PORT}/api/esp32cam-images`
+        `Prediksi API  : ${baseUrl}/api/predict`
       );
 
       console.log(
-        `FastAPI      : ${inferenceUrl}`
+        `Galeri API    : ${baseUrl}/api/esp32cam-images`
+      );
+
+      console.log(
+        `Riwayat API   : ${baseUrl}/api/history`
+      );
+
+      console.log(
+        `History Health: ${baseUrl}/api/history-health`
+      );
+
+      console.log(
+        "----------------------------------------"
+      );
+
+      console.log(
+        `FastAPI       : ${inferenceUrl}`
+      );
+
+      console.log(
+        `Supabase      : ${
+          supabaseConfigured
+            ? "Terkonfigurasi"
+            : "Belum dikonfigurasi"
+        }`
+      );
+
+      console.log(
+        `Akses Riwayat : ${
+          historyAccessConfigured
+            ? "Terkonfigurasi"
+            : "Belum dikonfigurasi"
+        }`
       );
 
       console.log(
@@ -250,4 +439,5 @@ if (
 |--------------------------------------------------------------------------
 */
 
-module.exports = app;
+module.exports =
+  app;

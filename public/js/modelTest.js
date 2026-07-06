@@ -1,185 +1,289 @@
 "use strict";
 
 (() => {
-  const MAX_FILE_SIZE = 5 * 1024 * 1024;
-  const REQUEST_TIMEOUT_MS = 25000;
-  const HEALTH_TIMEOUT_MS = 7000;
-  const HEALTH_RECHECK_INTERVAL_MS = 15000;
+  /*
+  |--------------------------------------------------------------------------
+  | KONFIGURASI
+  |--------------------------------------------------------------------------
+  */
 
-  const ALLOWED_MIME_TYPES = new Set([
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-  ]);
+  const MAX_FILE_SIZE =
+    4 * 1024 * 1024;
 
-  const ALLOWED_EXTENSIONS = new Set([
-    "jpg",
-    "jpeg",
-    "png",
-  ]);
+  const REQUEST_TIMEOUT_MS =
+    75000;
+
+  const HEALTH_TIMEOUT_MS =
+    7000;
+
+  const HEALTH_RECHECK_INTERVAL_MS =
+    15000;
+
+  const CAMERA_MAX_DIMENSION =
+    1280;
+
+  const CAMERA_TARGET_SIZE =
+    1.5 * 1024 * 1024;
+
+  const CAMERA_JPEG_QUALITY =
+    0.82;
+
+  const CAMERA_MIN_JPEG_QUALITY =
+    0.5;
+
+  const ALLOWED_MIME_TYPES =
+    new Set([
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+    ]);
+
+  const ALLOWED_EXTENSIONS =
+    new Set([
+      "jpg",
+      "jpeg",
+      "png",
+    ]);
 
   const SOURCE_LABELS = {
-    manual: "Unggah Manual",
-    camera: "Foto Langsung",
-    esp32cam: "Galeri ESP32-CAM",
+    manual:
+      "Unggah Manual",
+
+    camera:
+      "Foto Langsung",
+
+    esp32cam:
+      "Galeri ESP32-CAM",
   };
+
+  const HISTORY_SOURCE_VALUES = {
+    manual:
+      "upload",
+
+    camera:
+      "camera",
+
+    esp32cam:
+      "esp32cam_gallery",
+  };
+
+
+  /*
+  |--------------------------------------------------------------------------
+  | ELEMEN HALAMAN
+  |--------------------------------------------------------------------------
+  */
 
   const elements = {
-    predictionForm: document.getElementById(
-      "predictionForm"
-    ),
+    predictionForm:
+      document.getElementById(
+        "predictionForm"
+      ),
 
-    imageInput: document.getElementById(
-      "imageInput"
-    ),
+    imageInput:
+      document.getElementById(
+        "imageInput"
+      ),
 
-    cameraInput: document.getElementById(
-      "cameraInput"
-    ),
+    cameraInput:
+      document.getElementById(
+        "cameraInput"
+      ),
 
-    chooseImageButton: document.getElementById(
-      "chooseImageButton"
-    ),
+    chooseImageButton:
+      document.getElementById(
+        "chooseImageButton"
+      ),
 
-    openCameraButton: document.getElementById(
-      "openCameraButton"
-    ),
+    openCameraButton:
+      document.getElementById(
+        "openCameraButton"
+      ),
 
-    refreshEspGalleryButton: document.getElementById(
-      "refreshEspGalleryButton"
-    ),
+    refreshEspGalleryButton:
+      document.getElementById(
+        "refreshEspGalleryButton"
+      ),
 
-    dropZone: document.getElementById(
-      "dropZone"
-    ),
+    dropZone:
+      document.getElementById(
+        "dropZone"
+      ),
 
-    dropZoneContent: document.getElementById(
-      "dropZoneContent"
-    ),
+    sourceTabs:
+      Array.from(
+        document.querySelectorAll(
+          "[data-source]"
+        )
+      ),
 
-    sourceTabs: Array.from(
-      document.querySelectorAll(
-        "[data-source]"
-      )
-    ),
+    sourcePanels:
+      Array.from(
+        document.querySelectorAll(
+          "[data-source-panel]"
+        )
+      ),
 
-    sourcePanels: Array.from(
-      document.querySelectorAll(
-        "[data-source-panel]"
-      )
-    ),
+    previewContainer:
+      document.getElementById(
+        "previewContainer"
+      ),
 
-    previewContainer: document.getElementById(
-      "previewContainer"
-    ),
+    imagePreview:
+      document.getElementById(
+        "imagePreview"
+      ),
 
-    imagePreview: document.getElementById(
-      "imagePreview"
-    ),
+    fileName:
+      document.getElementById(
+        "fileName"
+      ),
 
-    fileName: document.getElementById(
-      "fileName"
-    ),
+    fileSize:
+      document.getElementById(
+        "fileSize"
+      ),
 
-    fileSize: document.getElementById(
-      "fileSize"
-    ),
+    fileSource:
+      document.getElementById(
+        "fileSource"
+      ),
 
-    fileSource: document.getElementById(
-      "fileSource"
-    ),
+    selectedSourceLabel:
+      document.getElementById(
+        "selectedSourceLabel"
+      ),
 
-    selectedSourceLabel: document.getElementById(
-      "selectedSourceLabel"
-    ),
+    messageBox:
+      document.getElementById(
+        "messageBox"
+      ),
 
-    messageBox: document.getElementById(
-      "messageBox"
-    ),
+    messageText:
+      document.getElementById(
+        "messageText"
+      ),
 
-    messageText: document.getElementById(
-      "messageText"
-    ),
+    predictButton:
+      document.getElementById(
+        "predictButton"
+      ),
 
-    predictButton: document.getElementById(
-      "predictButton"
-    ),
+    resetButton:
+      document.getElementById(
+        "resetButton"
+      ),
 
-    resetButton: document.getElementById(
-      "resetButton"
-    ),
+    loadingIndicator:
+      document.getElementById(
+        "loadingIndicator"
+      ),
 
-    loadingIndicator: document.getElementById(
-      "loadingIndicator"
-    ),
+    resultCard:
+      document.getElementById(
+        "resultCard"
+      ),
 
-    resultCard: document.getElementById(
-      "resultCard"
-    ),
+    predictionLabel:
+      document.getElementById(
+        "predictionLabel"
+      ),
 
-    predictionLabel: document.getElementById(
-      "predictionLabel"
-    ),
+    confidenceValue:
+      document.getElementById(
+        "confidenceValue"
+      ),
 
-    confidenceValue: document.getElementById(
-      "confidenceValue"
-    ),
+    confidenceBar:
+      document.getElementById(
+        "confidenceBar"
+      ),
 
-    confidenceBar: document.getElementById(
-      "confidenceBar"
-    ),
+    probabilityValue:
+      document.getElementById(
+        "probabilityValue"
+      ),
 
-    probabilityValue: document.getElementById(
-      "probabilityValue"
-    ),
+    inferenceTimeValue:
+      document.getElementById(
+        "inferenceTimeValue"
+      ),
 
-    inferenceTimeValue: document.getElementById(
-      "inferenceTimeValue"
-    ),
+    modelNameValue:
+      document.getElementById(
+        "modelNameValue"
+      ),
 
-    modelNameValue: document.getElementById(
-      "modelNameValue"
-    ),
+    modelFormatValue:
+      document.getElementById(
+        "modelFormatValue"
+      ),
 
-    modelFormatValue: document.getElementById(
-      "modelFormatValue"
-    ),
+    nonMedicalProbabilityValue:
+      document.getElementById(
+        "nonMedicalProbabilityValue"
+      ),
 
-    nonMedicalProbabilityValue: document.getElementById(
-      "nonMedicalProbabilityValue"
-    ),
+    medicalProbabilityValue:
+      document.getElementById(
+        "medicalProbabilityValue"
+      ),
 
-    medicalProbabilityValue: document.getElementById(
-      "medicalProbabilityValue"
-    ),
+    systemStatusBadge:
+      document.getElementById(
+        "systemStatusBadge"
+      ),
 
-    systemStatusBadge: document.getElementById(
-      "systemStatusBadge"
-    ),
+    espGallery:
+      document.getElementById(
+        "espGallery"
+      ),
 
-    espGallery: document.getElementById(
-      "espGallery"
-    ),
-
-    espGalleryEmpty: document.getElementById(
-      "espGalleryEmpty"
-    ),
-
-    espImageCardTemplate: document.getElementById(
-      "espImageCardTemplate"
-    ),
+    espImageCardTemplate:
+      document.getElementById(
+        "espImageCardTemplate"
+      ),
   };
 
-  let selectedFile = null;
-  let selectedSource = "manual";
-  let previewObjectUrl = null;
-  let selectedEspCard = null;
-  let isPredicting = false;
-  let isServiceReady = false;
-  let serviceModelName = "MobileNetV2";
-  let healthCheckPromise = null;
-  let lastHealthCheckAt = 0;
-  let dragDepth = 0;
+
+  /*
+  |--------------------------------------------------------------------------
+  | STATE
+  |--------------------------------------------------------------------------
+  */
+
+  let selectedFile =
+    null;
+
+  let selectedSource =
+    "manual";
+
+  let selectedImageUrl =
+    null;
+
+  let previewObjectUrl =
+    null;
+
+  let selectedEspCard =
+    null;
+
+  let isPredicting =
+    false;
+
+  let isServiceReady =
+    false;
+
+  let serviceModelName =
+    "MobileNetV2";
+
+  let healthCheckPromise =
+    null;
+
+  let lastHealthCheckAt =
+    0;
+
+  let dragDepth =
+    0;
 
 
   /*
@@ -191,9 +295,10 @@
   function getFileExtension(
     filename = ""
   ) {
-    const parts = filename
-      .toLowerCase()
-      .split(".");
+    const parts =
+      filename
+        .toLowerCase()
+        .split(".");
 
     return parts.length > 1
       ? parts.pop()
@@ -216,10 +321,13 @@
     }
 
     if (
-      bytes < 1024 * 1024
+      bytes
+      < 1024 * 1024
     ) {
       return `${
-        (bytes / 1024).toFixed(1)
+        (
+          bytes / 1024
+        ).toFixed(1)
       } KB`;
     }
 
@@ -235,12 +343,13 @@
   function clampProbability(
     value
   ) {
-    const number = Number(
-      value
-    );
+    const numericValue =
+      Number(value);
 
     if (
-      !Number.isFinite(number)
+      !Number.isFinite(
+        numericValue
+      )
     ) {
       return 0;
     }
@@ -249,7 +358,7 @@
       1,
       Math.max(
         0,
-        number
+        numericValue
       )
     );
   }
@@ -285,7 +394,355 @@
       previewObjectUrl
     );
 
-    previewObjectUrl = null;
+    previewObjectUrl =
+      null;
+  }
+
+
+  /*
+  |--------------------------------------------------------------------------
+  | KOMPRESI FOTO KAMERA
+  |--------------------------------------------------------------------------
+  */
+
+  function canvasToJpegBlob(
+    canvas,
+    quality
+  ) {
+    return new Promise(
+      (
+        resolve,
+        reject
+      ) => {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(
+                new Error(
+                  "Citra kamera gagal dikompresi."
+                )
+              );
+
+              return;
+            }
+
+            resolve(blob);
+          },
+          "image/jpeg",
+          quality
+        );
+      }
+    );
+  }
+
+
+  async function decodeImageFile(
+    file
+  ) {
+    if (
+      typeof window.createImageBitmap
+      === "function"
+    ) {
+      let bitmap;
+
+      try {
+        bitmap =
+          await window.createImageBitmap(
+            file,
+            {
+              imageOrientation:
+                "from-image",
+            }
+          );
+      } catch {
+        bitmap =
+          await window.createImageBitmap(
+            file
+          );
+      }
+
+      return {
+        source:
+          bitmap,
+
+        width:
+          bitmap.width,
+
+        height:
+          bitmap.height,
+
+        cleanup:
+          () => {
+            if (
+              typeof bitmap.close
+              === "function"
+            ) {
+              bitmap.close();
+            }
+          },
+      };
+    }
+
+    return new Promise(
+      (
+        resolve,
+        reject
+      ) => {
+        const objectUrl =
+          URL.createObjectURL(
+            file
+          );
+
+        const image =
+          new Image();
+
+        image.onload =
+          () => {
+            resolve({
+              source:
+                image,
+
+              width:
+                image.naturalWidth,
+
+              height:
+                image.naturalHeight,
+
+              cleanup:
+                () => {
+                  URL.revokeObjectURL(
+                    objectUrl
+                  );
+                },
+            });
+          };
+
+        image.onerror =
+          () => {
+            URL.revokeObjectURL(
+              objectUrl
+            );
+
+            reject(
+              new Error(
+                "Foto kamera tidak dapat dibaca."
+              )
+            );
+          };
+
+        image.src =
+          objectUrl;
+      }
+    );
+  }
+
+
+  async function optimizeCameraImage(
+    file
+  ) {
+    if (
+      !(file instanceof File)
+    ) {
+      throw new Error(
+        "Foto kamera tidak tersedia."
+      );
+    }
+
+    const extension =
+      getFileExtension(
+        file.name
+      );
+
+    const mimeType =
+      String(
+        file.type || ""
+      ).toLowerCase();
+
+    if (
+      !ALLOWED_MIME_TYPES.has(
+        mimeType
+      )
+      || !ALLOWED_EXTENSIONS.has(
+        extension
+      )
+    ) {
+      throw new Error(
+        "Format foto kamera tidak didukung. "
+        + "Gunakan JPEG, JPG, atau PNG."
+      );
+    }
+
+    const decodedImage =
+      await decodeImageFile(
+        file
+      );
+
+    try {
+      const originalWidth =
+        Number(
+          decodedImage.width
+        );
+
+      const originalHeight =
+        Number(
+          decodedImage.height
+        );
+
+      if (
+        !Number.isFinite(
+          originalWidth
+        )
+        || !Number.isFinite(
+          originalHeight
+        )
+        || originalWidth <= 0
+        || originalHeight <= 0
+      ) {
+        throw new Error(
+          "Ukuran foto kamera tidak valid."
+        );
+      }
+
+      const largestDimension =
+        Math.max(
+          originalWidth,
+          originalHeight
+        );
+
+      const resizeScale =
+        Math.min(
+          1,
+          CAMERA_MAX_DIMENSION
+          / largestDimension
+        );
+
+      const targetWidth =
+        Math.max(
+          1,
+          Math.round(
+            originalWidth
+            * resizeScale
+          )
+        );
+
+      const targetHeight =
+        Math.max(
+          1,
+          Math.round(
+            originalHeight
+            * resizeScale
+          )
+        );
+
+      const canvas =
+        document.createElement(
+          "canvas"
+        );
+
+      canvas.width =
+        targetWidth;
+
+      canvas.height =
+        targetHeight;
+
+      const context =
+        canvas.getContext(
+          "2d",
+          {
+            alpha: false,
+          }
+        )
+        || canvas.getContext(
+          "2d"
+        );
+
+      if (!context) {
+        throw new Error(
+          "Browser tidak mendukung "
+          + "pemrosesan citra kamera."
+        );
+      }
+
+      context.imageSmoothingEnabled =
+        true;
+
+      context.imageSmoothingQuality =
+        "high";
+
+      context.drawImage(
+        decodedImage.source,
+        0,
+        0,
+        targetWidth,
+        targetHeight
+      );
+
+      let currentQuality =
+        CAMERA_JPEG_QUALITY;
+
+      let compressedBlob =
+        await canvasToJpegBlob(
+          canvas,
+          currentQuality
+        );
+
+      while (
+        compressedBlob.size
+          > CAMERA_TARGET_SIZE
+        && currentQuality
+          > CAMERA_MIN_JPEG_QUALITY
+      ) {
+        currentQuality =
+          Math.max(
+            CAMERA_MIN_JPEG_QUALITY,
+            currentQuality - 0.08
+          );
+
+        compressedBlob =
+          await canvasToJpegBlob(
+            canvas,
+            currentQuality
+          );
+      }
+
+      if (
+        compressedBlob.size
+        > MAX_FILE_SIZE
+      ) {
+        throw new Error(
+          "Foto kamera masih terlalu besar "
+          + "setelah dikompresi."
+        );
+      }
+
+      const originalFileName =
+        file.name
+        || `kamera-${Date.now()}.jpg`;
+
+      const fileNameWithoutExtension =
+        originalFileName.replace(
+          /\.[^/.]+$/,
+          ""
+        );
+
+      return new File(
+        [
+          compressedBlob,
+        ],
+        `${
+          fileNameWithoutExtension
+        }-optimized.jpg`,
+        {
+          type:
+            "image/jpeg",
+
+          lastModified:
+            Date.now(),
+        }
+      );
+    } finally {
+      decodedImage.cleanup();
+    }
   }
 
 
@@ -526,23 +983,18 @@
         file.name
       );
 
-    const mimeType = (
-      file.type || ""
-    ).toLowerCase();
-
-    const validMimeType =
-      ALLOWED_MIME_TYPES.has(
-        mimeType
-      );
-
-    const validExtension =
-      ALLOWED_EXTENSIONS.has(
-        extension
-      );
+    const mimeType =
+      String(
+        file.type || ""
+      ).toLowerCase();
 
     if (
-      !validMimeType
-      || !validExtension
+      !ALLOWED_MIME_TYPES.has(
+        mimeType
+      )
+      || !ALLOWED_EXTENSIONS.has(
+        extension
+      )
     ) {
       return (
         "Format berkas tidak didukung. "
@@ -564,7 +1016,7 @@
     ) {
       return (
         "Ukuran citra melebihi "
-        + "batas maksimal 5 MB."
+        + "batas maksimal 4 MB."
       );
     }
 
@@ -638,13 +1090,14 @@
       return;
     }
 
-    const textNode = Array.from(
-      elements.predictButton.childNodes
-    ).find(
-      (node) =>
-        node.nodeType
-        === Node.TEXT_NODE
-    );
+    const textNode =
+      Array.from(
+        elements.predictButton.childNodes
+      ).find(
+        (node) =>
+          node.nodeType
+          === Node.TEXT_NODE
+      );
 
     if (
       textNode
@@ -745,9 +1198,26 @@
   }
 
 
+  function clearSelectedEspCard() {
+    if (
+      !selectedEspCard
+    ) {
+      return;
+    }
+
+    selectedEspCard.classList.remove(
+      "is-selected"
+    );
+
+    selectedEspCard =
+      null;
+  }
+
+
   function selectFile(
     file,
-    source = "manual"
+    source = "manual",
+    options = {}
   ) {
     const validationError =
       validateFile(
@@ -757,7 +1227,11 @@
     if (
       validationError
     ) {
-      selectedFile = null;
+      selectedFile =
+        null;
+
+      selectedImageUrl =
+        null;
 
       showMessage(
         validationError,
@@ -778,8 +1252,24 @@
       return false;
     }
 
-    selectedFile = file;
-    selectedSource = source;
+    selectedFile =
+      file;
+
+    selectedSource =
+      source;
+
+    selectedImageUrl =
+      typeof options.imageUrl
+        === "string"
+        && options.imageUrl.trim()
+          ? options.imageUrl.trim()
+          : null;
+
+    if (
+      source !== "esp32cam"
+    ) {
+      clearSelectedEspCard();
+    }
 
     if (
       elements.dropZone
@@ -804,8 +1294,14 @@
 
 
   function clearSelectedFile() {
-    selectedFile = null;
-    selectedSource = "manual";
+    selectedFile =
+      null;
+
+    selectedSource =
+      "manual";
+
+    selectedImageUrl =
+      null;
 
     revokePreviewObjectUrl();
 
@@ -866,15 +1362,7 @@
         SOURCE_LABELS.manual;
     }
 
-    if (
-      selectedEspCard
-    ) {
-      selectedEspCard.classList.remove(
-        "is-selected"
-      );
-
-      selectedEspCard = null;
-    }
+    clearSelectedEspCard();
 
     if (
       elements.dropZone
@@ -885,7 +1373,8 @@
       );
     }
 
-    dragDepth = 0;
+    dragDepth =
+      0;
 
     clearResult();
     hideMessage();
@@ -1026,9 +1515,7 @@
             || image.path
             || image.src;
 
-          if (
-            !url
-          ) {
+          if (!url) {
             return null;
           }
 
@@ -1106,7 +1593,8 @@
       await fetch(
         image.url,
         {
-          cache: "no-store",
+          cache:
+            "no-store",
         }
       );
 
@@ -1126,10 +1614,14 @@
       || "image/jpeg";
 
     return new File(
-      [blob],
+      [
+        blob,
+      ],
       image.name,
       {
-        type: mimeType,
+        type:
+          mimeType,
+
         lastModified:
           Date.now(),
       }
@@ -1272,25 +1764,28 @@
                   image
                 );
 
+              const fileSelected =
+                selectFile(
+                  file,
+                  "esp32cam",
+                  {
+                    imageUrl:
+                      image.url,
+                  }
+                );
+
               if (
-                selectedEspCard
+                fileSelected
               ) {
-                selectedEspCard.classList.remove(
+                clearSelectedEspCard();
+
+                selectedEspCard =
+                  card;
+
+                card.classList.add(
                   "is-selected"
                 );
               }
-
-              selectedEspCard =
-                card;
-
-              card.classList.add(
-                "is-selected"
-              );
-
-              selectFile(
-                file,
-                "esp32cam"
-              );
             } catch (error) {
               showMessage(
                 error.message
@@ -1343,7 +1838,8 @@
                 "application/json",
             },
 
-            cache: "no-store",
+            cache:
+              "no-store",
           }
         );
 
@@ -1457,16 +1953,16 @@
         prediction.probability
       );
 
-    const confidenceValue =
+    const rawConfidence =
       Number(
         prediction.confidence_percent
       );
 
     const confidencePercent =
       Number.isFinite(
-        confidenceValue
+        rawConfidence
       )
-        ? confidenceValue
+        ? rawConfidence
         : (
             selectedProbability
             * 100
@@ -1599,8 +2095,11 @@
         () => {
           elements.resultCard.scrollIntoView(
             {
-              behavior: "smooth",
-              block: "start",
+              behavior:
+                "smooth",
+
+              block:
+                "start",
             }
           );
         }
@@ -1618,18 +2117,18 @@
   async function readJsonResponse(
     response
   ) {
-    const text =
+    const responseText =
       await response.text();
 
     if (
-      !text
+      !responseText
     ) {
       return null;
     }
 
     try {
       return JSON.parse(
-        text
+        responseText
       );
     } catch {
       return null;
@@ -1639,7 +2138,7 @@
 
   /*
   |--------------------------------------------------------------------------
-  | PEMERIKSAAN KESEHATAN FASTAPI
+  | PEMERIKSAAN KESEHATAN
   |--------------------------------------------------------------------------
   */
 
@@ -1669,7 +2168,8 @@
         await fetch(
           "/api/health",
           {
-            method: "GET",
+            method:
+              "GET",
 
             headers: {
               Accept:
@@ -1734,7 +2234,7 @@
             ? (
                 "Pemeriksaan layanan "
                 + "melewati batas waktu. "
-                + "Pastikan FastAPI aktif."
+                + "Coba beberapa saat lagi."
               )
             : (
                 error.message
@@ -1897,6 +2397,23 @@
         selectedFile.name
       );
 
+      formData.append(
+        "source",
+        HISTORY_SOURCE_VALUES[
+          selectedSource
+        ]
+        || "upload"
+      );
+
+      if (
+        selectedImageUrl
+      ) {
+        formData.append(
+          "image_url",
+          selectedImageUrl
+        );
+      }
+
       const response =
         await fetch(
           "/api/predict",
@@ -1969,14 +2486,22 @@
         || serviceModelName;
 
       showMessage(
-        "Prediksi berhasil dilakukan.",
+        payload.history_id
+          ? (
+              "Prediksi berhasil dilakukan "
+              + "dan riwayat telah disimpan."
+            )
+          : (
+              "Prediksi berhasil dilakukan."
+            ),
         "success"
       );
 
       showReadyStatus();
     } catch (error) {
       const serviceUnavailable =
-        error.name === "AbortError"
+        error.name
+          === "AbortError"
         || !error.statusCode
         || [
           502,
@@ -1992,8 +2517,8 @@
       ) {
         showMessage(
           "Waktu permintaan habis. "
-          + "Pastikan layanan FastAPI "
-          + "masih aktif.",
+          + "Periksa koneksi internet, "
+          + "kemudian coba kembali.",
           "error"
         );
       } else {
@@ -2237,7 +2762,8 @@
       ?.addEventListener(
         "dragenter",
         () => {
-          dragDepth += 1;
+          dragDepth +=
+            1;
 
           elements.dropZone.classList.add(
             "is-dragging"
@@ -2278,7 +2804,8 @@
       ?.addEventListener(
         "drop",
         (event) => {
-          dragDepth = 0;
+          dragDepth =
+            0;
 
           elements.dropZone.classList.remove(
             "is-dragging"
@@ -2311,18 +2838,75 @@
     elements.cameraInput
       ?.addEventListener(
         "change",
-        (event) => {
+        async (event) => {
           const [file] =
             event.target.files
             || [];
 
           if (
-            file
+            !file
           ) {
-            selectFile(
-              file,
-              "camera"
+            return;
+          }
+
+          showMessage(
+            "Menyiapkan dan mengompresi "
+            + "foto kamera...",
+            "warning"
+          );
+
+          if (
+            elements.openCameraButton
+          ) {
+            elements.openCameraButton.disabled =
+              true;
+          }
+
+          try {
+            const optimizedFile =
+              await optimizeCameraImage(
+                file
+              );
+
+            const fileSelected =
+              selectFile(
+                optimizedFile,
+                "camera"
+              );
+
+            if (
+              fileSelected
+            ) {
+              showMessage(
+                "Foto kamera berhasil "
+                + "dioptimalkan menjadi "
+                + `${
+                  formatFileSize(
+                    optimizedFile.size
+                  )
+                }.`,
+                "success"
+              );
+            }
+          } catch (error) {
+            console.error(
+              "[CAMERA OPTIMIZATION ERROR]",
+              error
             );
+
+            showMessage(
+              error.message
+              || (
+                "Foto kamera gagal "
+                + "dipersiapkan."
+              ),
+              "error"
+            );
+          } finally {
+            event.target.value =
+              "";
+
+            updateActionButtons();
           }
         }
       );
@@ -2403,14 +2987,15 @@
     );
 
     checkSystemHealth({
-      force: true,
+      force:
+        true,
     });
   }
 
 
   /*
   |--------------------------------------------------------------------------
-  | PEMERIKSAAN SAAT TAB BROWSER AKTIF KEMBALI
+  | PEMERIKSAAN SAAT TAB AKTIF KEMBALI
   |--------------------------------------------------------------------------
   */
 
@@ -2458,4 +3043,3 @@
     initialize();
   }
 })();
-

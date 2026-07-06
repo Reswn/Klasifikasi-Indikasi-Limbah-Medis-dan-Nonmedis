@@ -1,37 +1,109 @@
 "use strict";
 
-const express = require("express");
+const express =
+  require("express");
 
-const router = express.Router();
+const router =
+  express.Router();
 
-/*
-|--------------------------------------------------------------------------
-| Redirect halaman utama
-|--------------------------------------------------------------------------
-|
-| Ketika pengguna membuka http://localhost:5100,
-| arahkan ke halaman pengujian model.
-|
-*/
-
-router.get("/", (req, res) => {
-  return res.redirect("/model-test");
-});
 
 /*
 |--------------------------------------------------------------------------
-| Halaman pengujian model
+| HALAMAN UTAMA
 |--------------------------------------------------------------------------
 */
 
-router.get("/model-test", (req, res, next) => {
-  try {
-    return res.render("modelTest", {
-      pageTitle: "Pengujian Model Klasifikasi Limbah",
-    });
-  } catch (error) {
-    return next(error);
+router.get(
+  "/",
+  (req, res) => {
+    return res.redirect(
+      "/model-test"
+    );
   }
-});
+);
 
-module.exports = router;
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN PENGUJIAN MODEL
+|--------------------------------------------------------------------------
+*/
+
+router.get(
+  "/model-test",
+  (req, res) => {
+    try {
+      return res.render(
+        "modelTest",
+        {
+          pageTitle:
+            "Pengujian Model Klasifikasi Limbah",
+        }
+      );
+    } catch (error) {
+      console.error(
+        "[MODEL TEST PAGE ERROR]",
+        {
+          message:
+            error?.message
+            || (
+              "Halaman pengujian "
+              + "gagal ditampilkan."
+            ),
+        }
+      );
+
+      return res
+        .status(500)
+        .send(
+          "Halaman pengujian model "
+          + "tidak dapat ditampilkan."
+        );
+    }
+  }
+);
+
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN RIWAYAT PENGGUNAAN
+|--------------------------------------------------------------------------
+*/
+
+router.get(
+  "/history",
+  (req, res) => {
+    try {
+      return res.render(
+        "history",
+        {
+          pageTitle:
+            "Riwayat Penggunaan Web Klasifikasi",
+        }
+      );
+    } catch (error) {
+      console.error(
+        "[HISTORY PAGE ERROR]",
+        {
+          message:
+            error?.message
+            || (
+              "Halaman riwayat "
+              + "gagal ditampilkan."
+            ),
+        }
+      );
+
+      return res
+        .status(500)
+        .send(
+          "Halaman riwayat penggunaan "
+          + "tidak dapat ditampilkan."
+        );
+    }
+  }
+);
+
+
+module.exports =
+  router;

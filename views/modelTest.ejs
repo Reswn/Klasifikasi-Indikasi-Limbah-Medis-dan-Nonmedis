@@ -16,30 +16,149 @@
     <title>
       <%= pageTitle || "Pengujian Model Klasifikasi Limbah" %>
     </title>
+
     <link
-  rel="icon"
-  type="image/png"
-  sizes="32x32"
-  href="/img/logo.png"
->
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/img/logo.png"
+    >
 
-<link
-  rel="icon"
-  type="image/png"
-  sizes="192x192"
-  href="/img/logo.png"
->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/img/logo.png"
+    >
 
-<link
-  rel="apple-touch-icon"
-  sizes="180x180"
-  href="/img/logo.png"
->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/img/logo.png"
+    >
 
     <link
       rel="stylesheet"
       href="/css/modelTest.css"
     >
+
+    <style>
+      /*
+      |--------------------------------------------------------------------------
+      | NAVIGASI HEADER
+      |--------------------------------------------------------------------------
+      */
+
+      .site-header__actions {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+      }
+
+      .header-history-link {
+        display: inline-flex;
+        min-height: 44px;
+        padding: 9px 15px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid var(--blue-300);
+        border-radius: var(--radius-small);
+        color: var(--blue-900);
+        background: var(--blue-50);
+        box-shadow: var(--shadow-small);
+        font-size: 0.82rem;
+        font-weight: 800;
+        line-height: 1.3;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          border-color var(--transition-fast),
+          color var(--transition-fast),
+          background var(--transition-fast),
+          transform var(--transition-fast);
+      }
+
+      .header-history-link:hover {
+        border-color: var(--blue-600);
+        color: #ffffff;
+        background: var(--blue-700);
+        transform: translateY(-1px);
+      }
+
+      .header-history-link:focus-visible {
+        outline: 3px solid rgba(76, 155, 212, 0.24);
+        outline-offset: 3px;
+      }
+
+      .header-history-link .icon {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 19px;
+      }
+
+      /*
+      |--------------------------------------------------------------------------
+      | FOOTER TANPA BADGE ATAU DEKORASI TAMBAHAN
+      |--------------------------------------------------------------------------
+      */
+
+      .site-footer__model {
+        display: block !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        color: rgba(255, 255, 255, 0.88) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        text-align: right;
+      }
+
+      .site-footer__model::before,
+      .site-footer__model::after {
+        display: none !important;
+        content: none !important;
+      }
+
+      /*
+      |--------------------------------------------------------------------------
+      | RESPONSIVE HEADER
+      |--------------------------------------------------------------------------
+      */
+
+      @media (max-width: 960px) {
+        .site-header__actions {
+          gap: 10px;
+        }
+
+        .header-history-link {
+          width: 44px;
+          min-width: 44px;
+          padding-right: 0;
+          padding-left: 0;
+        }
+
+        .header-history-link__text {
+          display: none;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .site-header__actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .site-footer__model {
+          text-align: left;
+        }
+      }
+    </style>
   </head>
 
   <body>
@@ -261,6 +380,29 @@
       </symbol>
 
       <symbol
+        id="icon-history"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M4 4v4.7h4.7M12 7v5l3 2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+
+      <symbol
         id="icon-trash"
         viewBox="0 0 24 24"
       >
@@ -334,49 +476,76 @@
          HEADER
     ====================================================== -->
 
-   <header class="site-header">
-  <div class="site-header__container">
-    <a
-      href="/model-test"
-      class="site-brand"
-      aria-label="Halaman pengujian model"
-    >
-      <span class="site-brand__logo">
-        <img
-          src="/img/logoUnsap.png"
-          alt="Logo Universitas Sebelas April"
-          class="site-brand__logo-image"
+    <header class="site-header">
+      <div class="site-header__container">
+        <a
+          href="/model-test"
+          class="site-brand"
+          aria-label="Halaman pengujian model"
         >
-      </span>
+          <span class="site-brand__logo">
+            <img
+              src="/img/logoUnsap.png"
+              alt="Logo Universitas Sebelas April"
+              class="site-brand__logo-image"
+            >
+          </span>
 
-      <span class="site-brand__content">
-        <strong class="site-brand__title">
-          Sistem Pengujian Model
-        </strong>
+          <span class="site-brand__content">
+            <strong class="site-brand__title">
+              Sistem Pengujian Model
+            </strong>
 
-        <span class="site-brand__subtitle">
-          Klasifikasi Limbah Berbasis Citra
-        </span>
-      </span>
-    </a>
+            <span class="site-brand__subtitle">
+              Klasifikasi Limbah Berbasis Citra
+            </span>
+          </span>
+        </a>
 
-    <div class="researcher-summary">
-      <span class="researcher-summary__icon">
-        <img
-          src="/img/peneliti.png"
-          alt="Foto Reni Kartika Suwandi"
-          class="researcher-summary__photo"
-        >
-      </span>
+        <div class="site-header__actions">
+          <a
+            href="/history"
+            class="header-history-link"
+            aria-label="Buka riwayat pengujian model"
+          >
+            <svg
+              class="icon"
+              aria-hidden="true"
+            >
+              <use href="#icon-history"></use>
+            </svg>
 
-      <span class="researcher-summary__content">
-        <small>Peneliti</small>
-        <strong>Reni Kartika Suwandi</strong>
-        <span>NPM 220660121130</span>
-      </span>
-    </div>
-  </div>
-</header>
+            <span class="header-history-link__text">
+              Riwayat Penggunaan
+            </span>
+          </a>
+
+          <div class="researcher-summary">
+            <span class="researcher-summary__icon">
+              <img
+                src="/img/peneliti.png"
+                alt="Foto Reni Kartika Suwandi"
+                class="researcher-summary__photo"
+              >
+            </span>
+
+            <span class="researcher-summary__content">
+              <small>
+                Peneliti
+              </small>
+
+              <strong>
+                Reni Kartika Suwandi
+              </strong>
+
+              <span>
+                NPM 220660121130
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
 
     <!-- =====================================================
          KONTEN UTAMA
@@ -405,19 +574,37 @@
 
         <div class="research-header__identity">
           <div class="identity-item">
-            <span>Mahasiswa</span>
-            <strong>Reni Kartika Suwandi</strong>
-            <small>NPM 220660121130</small>
+            <span>
+              Mahasiswa
+            </span>
+
+            <strong>
+              Reni Kartika Suwandi
+            </strong>
+
+            <small>
+              NPM 220660121130
+            </small>
           </div>
 
           <div class="identity-item">
-            <span>Pembimbing 1</span>
-            <strong>Asep Saeppani, M.Kom</strong>
+            <span>
+              Pembimbing 1
+            </span>
+
+            <strong>
+              Asep Saeppani, M.Kom
+            </strong>
           </div>
 
           <div class="identity-item">
-            <span>Pembimbing 2</span>
-            <strong>Irfan Fadil, M.Kom</strong>
+            <span>
+              Pembimbing 2
+            </span>
+
+            <strong>
+              Irfan Fadil, M.Kom
+            </strong>
           </div>
         </div>
       </section>
@@ -440,7 +627,10 @@
 
           <span>
             Model
-            <strong>MobileNetV2</strong>
+
+            <strong>
+              MobileNetV2
+            </strong>
           </span>
         </div>
 
@@ -454,7 +644,10 @@
 
           <span>
             Format
-            <strong>TFLite Float16</strong>
+
+            <strong>
+              TFLite Float16
+            </strong>
           </span>
         </div>
 
@@ -468,7 +661,10 @@
 
           <span>
             Ukuran input
-            <strong>224 × 224 piksel</strong>
+
+            <strong>
+              224 × 224 piksel
+            </strong>
           </span>
         </div>
 
@@ -482,7 +678,10 @@
 
           <span>
             Dataset
-            <strong>Akuisisi ESP32-CAM</strong>
+
+            <strong>
+              Akuisisi ESP32-CAM
+            </strong>
           </span>
         </div>
 
@@ -512,7 +711,9 @@
             </span>
 
             <div>
-              <h2>Pilih citra pengujian</h2>
+              <h2>
+                Pilih citra pengujian
+              </h2>
 
               <p>
                 Gunakan unggah dari perangkat, kamera perangkat,
@@ -552,7 +753,9 @@
                   <use href="#icon-upload"></use>
                 </svg>
 
-                <span>Unggah</span>
+                <span>
+                  Unggah
+                </span>
               </button>
 
               <button
@@ -571,7 +774,9 @@
                   <use href="#icon-camera"></use>
                 </svg>
 
-                <span>Kamera</span>
+                <span>
+                  Kamera
+                </span>
               </button>
 
               <button
@@ -590,7 +795,9 @@
                   <use href="#icon-gallery"></use>
                 </svg>
 
-                <span>ESP32-CAM</span>
+                <span>
+                  ESP32-CAM
+                </span>
               </button>
             </div>
 
@@ -639,7 +846,9 @@
                       </svg>
                     </span>
 
-                    <h3>Pilih citra dari perangkat</h3>
+                    <h3>
+                      Pilih citra dari perangkat
+                    </h3>
 
                     <p>
                       Tarik citra ke area ini atau gunakan
@@ -662,7 +871,7 @@
                     </button>
 
                     <small>
-                      JPEG, JPG, atau PNG. Maksimal 5 MB.
+                      JPEG, JPG, atau PNG. Maksimal 4 MB.
                     </small>
                   </div>
                 </div>
@@ -698,7 +907,9 @@
                     </svg>
                   </span>
 
-                  <h3>Ambil foto langsung</h3>
+                  <h3>
+                    Ambil foto langsung
+                  </h3>
 
                   <p>
                     Gunakan kamera belakang perangkat untuk
@@ -750,7 +961,9 @@
               >
                 <div class="esp-gallery-header">
                   <div>
-                    <h3>Galeri ESP32-CAM</h3>
+                    <h3>
+                      Galeri ESP32-CAM
+                    </h3>
 
                     <p>
                       Pilih citra hasil akuisisi yang akan
@@ -823,8 +1036,13 @@
                 <div class="preview-container__information">
                   <div class="preview-container__heading">
                     <div>
-                      <span>Citra terpilih</span>
-                      <h3>Pratinjau pengujian</h3>
+                      <span>
+                        Citra terpilih
+                      </span>
+
+                      <h3>
+                        Pratinjau pengujian
+                      </h3>
                     </div>
 
                     <span
@@ -837,18 +1055,33 @@
 
                   <dl class="file-information">
                     <div class="file-information__item">
-                      <dt>Nama berkas</dt>
-                      <dd id="fileName">-</dd>
+                      <dt>
+                        Nama berkas
+                      </dt>
+
+                      <dd id="fileName">
+                        -
+                      </dd>
                     </div>
 
                     <div class="file-information__item">
-                      <dt>Ukuran berkas</dt>
-                      <dd id="fileSize">-</dd>
+                      <dt>
+                        Ukuran berkas
+                      </dt>
+
+                      <dd id="fileSize">
+                        -
+                      </dd>
                     </div>
 
                     <div class="file-information__item">
-                      <dt>Sumber citra</dt>
-                      <dd id="fileSource">-</dd>
+                      <dt>
+                        Sumber citra
+                      </dt>
+
+                      <dd id="fileSource">
+                        -
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -932,7 +1165,9 @@
             ></span>
 
             <div>
-              <strong>Model sedang memproses citra</strong>
+              <strong>
+                Model sedang memproses citra
+              </strong>
 
               <p>
                 Mohon tunggu hingga proses inferensi selesai.
@@ -952,7 +1187,9 @@
             </span>
 
             <div>
-              <h2>Hasil klasifikasi</h2>
+              <h2>
+                Hasil klasifikasi
+              </h2>
 
               <p>
                 Hasil prediksi model akan ditampilkan pada
@@ -973,7 +1210,9 @@
           >
             <div class="result-panel__headline">
               <div>
-                <span>Prediksi model</span>
+                <span>
+                  Prediksi model
+                </span>
 
                 <strong id="predictionLabel">
                   -
@@ -981,7 +1220,9 @@
               </div>
 
               <div class="prediction-confidence">
-                <span>Confidence</span>
+                <span>
+                  Confidence
+                </span>
 
                 <strong id="confidenceValue">
                   0%
@@ -999,7 +1240,9 @@
 
             <div class="probability-comparison">
               <div class="probability-item">
-                <span>Probabilitas Nonmedis</span>
+                <span>
+                  Probabilitas Nonmedis
+                </span>
 
                 <strong id="nonMedicalProbabilityValue">
                   -
@@ -1007,7 +1250,9 @@
               </div>
 
               <div class="probability-item">
-                <span>Probabilitas Medis</span>
+                <span>
+                  Probabilitas Medis
+                </span>
 
                 <strong id="medicalProbabilityValue">
                   -
@@ -1017,23 +1262,43 @@
 
             <dl class="result-details">
               <div class="result-details__item">
-                <dt>Probabilitas hasil</dt>
-                <dd id="probabilityValue">-</dd>
+                <dt>
+                  Probabilitas hasil
+                </dt>
+
+                <dd id="probabilityValue">
+                  -
+                </dd>
               </div>
 
               <div class="result-details__item">
-                <dt>Waktu inferensi</dt>
-                <dd id="inferenceTimeValue">-</dd>
+                <dt>
+                  Waktu inferensi
+                </dt>
+
+                <dd id="inferenceTimeValue">
+                  -
+                </dd>
               </div>
 
               <div class="result-details__item">
-                <dt>Nama model</dt>
-                <dd id="modelNameValue">-</dd>
+                <dt>
+                  Nama model
+                </dt>
+
+                <dd id="modelNameValue">
+                  -
+                </dd>
               </div>
 
               <div class="result-details__item">
-                <dt>Format model</dt>
-                <dd id="modelFormatValue">-</dd>
+                <dt>
+                  Format model
+                </dt>
+
+                <dd id="modelFormatValue">
+                  -
+                </dd>
               </div>
             </dl>
 
@@ -1067,7 +1332,9 @@
               </svg>
             </span>
 
-            <h3>Belum ada hasil prediksi</h3>
+            <h3>
+              Belum ada hasil prediksi
+            </h3>
 
             <p>
               Pilih citra pada kolom kiri, kemudian jalankan
@@ -1126,7 +1393,9 @@
           </svg>
 
           <div>
-            <strong>Ruang lingkup pengujian</strong>
+            <strong>
+              Ruang lingkup pengujian
+            </strong>
 
             <p>
               Halaman ini digunakan untuk melakukan prediksi
@@ -1146,7 +1415,9 @@
           </svg>
 
           <div>
-            <strong>Kondisi citra pengujian</strong>
+            <strong>
+              Kondisi citra pengujian
+            </strong>
 
             <p>
               Gunakan citra yang jelas dengan pencahayaan,
@@ -1176,7 +1447,10 @@
 
         <span class="esp-image-card__content">
           <strong></strong>
-          <small>Citra ESP32-CAM</small>
+
+          <small>
+            Citra ESP32-CAM
+          </small>
         </span>
 
         <span class="esp-image-card__check">
@@ -1194,34 +1468,34 @@
          FOOTER
     ====================================================== -->
 
-        <footer class="site-footer">
-        <div class="site-footer__container">
-            <div class="site-footer__information">
-            <strong>
-                Sistem Pengujian Model Klasifikasi Limbah
-            </strong>
+    <footer class="site-footer">
+      <div class="site-footer__container">
+        <div class="site-footer__information">
+          <strong>
+            Sistem Pengujian Model Klasifikasi Limbah
+          </strong>
 
-            <p>
-                Penelitian Reni Kartika Suwandi
-            </p>
-            </div>
-
-            <span class="site-footer__model">
-            MobileNetV2 · TensorFlow Lite Float16
-            </span>
-
-            <div class="site-footer__copyright">
-            <span>
-                © <%= new Date().getFullYear() %>
-                Reni Kartika Suwandi
-            </span>
-
-            <span>
-                Hak cipta dilindungi.
-            </span>
-            </div>
+          <p>
+            Penelitian Reni Kartika Suwandi
+          </p>
         </div>
-        </footer>
+
+        <span class="site-footer__model">
+          MobileNetV2 · TensorFlow Lite Float16
+        </span>
+
+        <div class="site-footer__copyright">
+          <span>
+            © <%= new Date().getFullYear() %>
+            Reni Kartika Suwandi
+          </span>
+
+          <span>
+            Hak cipta dilindungi.
+          </span>
+        </div>
+      </div>
+    </footer>
 
     <script src="/js/modelTest.js"></script>
   </body>
